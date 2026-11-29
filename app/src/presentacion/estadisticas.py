@@ -16,12 +16,17 @@ from dominio.models_sesion import EstadoSesion
 from dominio.servicio_metricaspersonal import ServicioMetricasPersonal
 
 from presentacion.ui_comun import (
-    AZUL,
+    AZULHARRY,
+    BLANCO,
+    GRIS_BARRA,
+    NARANJOHARRY,
     encabezado,
     fmt_minutos,
     tarjeta_estadistica,
     texto,
 )
+
+FONDO = GRIS_BARRA
 
 
 # --------------------------------------------------------------------------
@@ -54,7 +59,7 @@ def _grafico_base64(pares) -> str:
 
     xs = [p[0] for p in pares]
     ys = [p[1] for p in pares]
-    ax.scatter(xs, ys, color=AZUL, zorder=3, label="Sesiones")
+    ax.scatter(xs, ys, color=AZULHARRY, zorder=3, label="Sesiones")
 
     ajuste = _ajuste_lineal(pares)
     if ajuste:
@@ -104,14 +109,16 @@ def contenido_estadistica_libro(
         try:
             grafico = _imagen(_grafico_base64(pares))
         except ImportError:
-            grafico = texto("Falta matplotlib: pip install matplotlib")
+            grafico = texto("Falta matplotlib: pip install matplotlib", color=AZULHARRY)
         nota = (
-            texto("El ajuste lineal necesita al menos 2 sesiones.", 12)
+            texto("El ajuste lineal necesita al menos 2 sesiones.", 12, color=AZULHARRY)
             if len(pares) < 2
             else ft.Container()
         )
     else:
-        grafico = texto("Aún no hay sesiones registradas para este libro.")
+        grafico = texto(
+            "Aún no hay sesiones registradas para este libro.", color=AZULHARRY
+        )
         nota = ft.Container()
 
     n = len(sesiones)
@@ -129,7 +136,9 @@ def contenido_estadistica_libro(
 
     tarjetas = [
         tarjeta_estadistica(
-            "Hojas leídas", f"{pct}%", f"Pág. {pagina_actual} de {libro.total_paginas}"
+            "Hojas leídas",
+            f"{pct}%",
+            f"Pág. {pagina_actual} de {libro.total_paginas}",
         ),
         tarjeta_estadistica(
             "Velocidad lectora", f"{ppm} pág/min", "Páginas leídas / tiempo total"
@@ -146,8 +155,8 @@ def contenido_estadistica_libro(
     return ft.Column(
         [
             encabezado("Estadísticas", on_volver),
-            texto(libro.titulo, 18, negrita=True),
-            texto(subtitulo, 12) if subtitulo else ft.Container(),
+            texto(libro.titulo, 18, negrita=True, color=AZULHARRY),
+            texto(subtitulo, 12, color=AZULHARRY) if subtitulo else ft.Container(),
             ft.Row([grafico], alignment=centro),
             nota,
             ft.Row(tarjetas[:2], alignment=centro),

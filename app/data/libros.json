@@ -142,5 +142,14 @@
         "genero": "Realismo Mágico",
         "total_paginas": 650,
         "portada_url": ""
+    },
+    {
+        "id_libro": "6451ed30-b6cd-4592-b887-cc8c1f348a04",
+        "usuario_id": "6f2fa089-96f5-4921-af72-d5361e7e032b",
+        "titulo": "Harry Pother",
+        "autor": "JKR",
+        "genero": "Infantil",
+        "total_paginas": 250,
+        "portada_url": ""
     }
 ]

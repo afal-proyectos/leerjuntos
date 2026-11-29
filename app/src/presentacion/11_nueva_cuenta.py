@@ -2,20 +2,23 @@
 
 import flet as ft
 
-from presentacion.ui_comun import BLANCO, NEGRO, ROJO, boton
+from presentacion.ui_comun import AZULHARRY, BLANCO, NARANJOHARRY, ROJO, boton
 
 
 def crear_dialogo(ui) -> ft.AlertDialog:
     correo = ft.TextField(
-        label="Correo", keyboard_type=ft.KeyboardType.EMAIL, autofocus=True, color=NEGRO
+        label="Correo",
+        keyboard_type=ft.KeyboardType.EMAIL,
+        autofocus=True,
+        color=AZULHARRY,
     )
-    apodo = ft.TextField(label="Apodo (máx. 8)", max_length=8, color=NEGRO)
+    apodo = ft.TextField(label="Apodo (máx. 8)", max_length=8, color=AZULHARRY)
     clave = ft.TextField(
         label="Contraseña (4 a 8)",
         password=True,
         can_reveal_password=True,
         max_length=8,
-        color=NEGRO,
+        color=AZULHARRY,
     )
     error = ft.Text("", color=ROJO, size=12)
 
@@ -37,7 +40,24 @@ def crear_dialogo(ui) -> ft.AlertDialog:
     return ft.AlertDialog(
         modal=True,
         bgcolor=BLANCO,
-        title=ft.Text("Nueva cuenta", color=NEGRO),
+        title=ft.Text(
+            "Crear cuenta",
+            color=AZULHARRY,
+            weight=ft.FontWeight.BOLD,
+            text_align=ft.TextAlign.CENTER,
+        ),
         content=ft.Column([correo, apodo, clave, error], tight=True, width=300),
-        actions=[boton("Cancelar", cancelar, rojo=True), boton("Guardar", guardar)],
+        actions=[
+            ft.Row(
+                controls=[
+                    boton(ft.Text("Cancelar", color=BLANCO), cancelar, bgcolor=ROJO),
+                    boton(
+                        ft.Text("Guardar", color=AZULHARRY),
+                        guardar,
+                        bgcolor=NARANJOHARRY,
+                        expand=True,
+                    ),
+                ]
+            )
+        ],
     )

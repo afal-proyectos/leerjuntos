@@ -11,11 +11,11 @@ import time
 from datetime import UTC, datetime
 
 import flet as ft
-from dominio.controlador_lectura import ControladorLectura  # noqa: E402
-from dominio.models_sesion import EstadoSesion  # noqa: E402
+from dominio.controlador_lectura import ControladorLectura
+from dominio.models_sesion import EstadoSesion
 from dominio.servicio_gestor_grupo import GestorGrupos
 
-from presentacion.ui_comun import BLANCO, boton  # noqa: E402
+from presentacion.ui_comun import AZULHARRY, NARANJOHARRY, VERDEHARRY, boton
 
 MAX_CARACTERES = 8
 
@@ -56,8 +56,8 @@ class ControladorUI:
 
     def iniciar(self) -> None:
         page = self.page
-        page.title = "LeerJuntos"
-        page.bgcolor = BLANCO
+        page.title = "Time Turner"
+        page.bgcolor = AZULHARRY
         page.padding = 0
         page.theme_mode = ft.ThemeMode.LIGHT
         try:
@@ -67,33 +67,37 @@ class ControladorUI:
 
         self.contenedor = ft.Container(expand=True, padding=16)
         self.btn_stats = boton(
-            "Estadísticas",
+            ft.Text("Estadísticas", color=AZULHARRY),
             lambda e: self.navegar("04_estadistica_usuario"),
             icono=ft.Icons.BAR_CHART,
             expand=True,
             tam=12,
+            bgcolor=NARANJOHARRY,
         )
         self.btn_nuevo = boton(
-            "Nuevo libro",
+            ft.Text("Agregar Libro", color=AZULHARRY),
             lambda e: self.abrir_dialogo("13_nuevo_libro"),
-            rojo=True,
-            icono=ft.Icons.ADD,
-            expand=True,
+            # rojo=True,
+            bgcolor=VERDEHARRY,
+            # icono=ft.Icons.ADD,
+            expand=False,
             tam=12,
+            height=50,
         )
         self.btn_biblio = boton(
-            "Biblioteca",
+            ft.Text("Biblioteca", color=AZULHARRY),
             lambda e: self.navegar("02_biblioteca_completa"),
             icono=ft.Icons.MENU_BOOK,
             expand=True,
             tam=12,
+            bgcolor=NARANJOHARRY,
         )
         barra = ft.Container(
             content=ft.Row(
                 [self.btn_stats, self.btn_nuevo, self.btn_biblio], spacing=8
             ),
             padding=10,
-            bgcolor=BLANCO,
+            bgcolor=AZULHARRY,
         )
         self._actualizar_barra()
         page.add(ft.Column([self.contenedor, barra], expand=True, spacing=0))
@@ -111,6 +115,7 @@ class ControladorUI:
         self.tick_cb = None
         self.vista_actual, self.vista_kw = nombre, kw
         modulo = importlib.import_module(f"presentacion.{nombre}")
+        self.contenedor.bgcolor = getattr(modulo, "FONDO", None)
         self.contenedor.content = ft.Column(
             [modulo.construir(self, **kw)], scroll=ft.ScrollMode.AUTO, expand=True
         )
@@ -250,8 +255,11 @@ class ControladorUI:
             usuario_id=self.usuario["id_usuario"],
             pagina_inicio=pagina_inicio,
         )
-        self._parar.clear()
-        threading.Thread(target=self._bucle_cronometro, daemon=True).start()
+        self._parar.set()
+        self._parar = threading.Event()
+        threading.Thread(
+            target=self._bucle_cronometro, args=(self._parar,), daemon=True
+        ).start()
 
     def alternar_pausa(self) -> None:
         if not self.sesion:
@@ -287,12 +295,17 @@ class ControladorUI:
         m, s = divmod(resto, 60)
         return f"{h:02d}:{m:02d}:{s:02d}"
 
-    def _bucle_cronometro(self) -> None:
-        while not self._parar.is_set():
+    def _bucle_cronometro(self, parar: threading.Event) -> None:
+        ultimo = None
+        while not parar.is_set():
             cb = self.tick_cb
             if cb:
-                try:
-                    cb()
-                except Exception:
-                    self.tick_cb = None  # el control ya no está en pantalla
-            time.sleep(0.5)
+                actual = self.cronometro_texto()
+                if actual != ultimo:  # se refresca 1 vez por segundo
+                    try:
+                        cb()
+                        ultimo = actual
+                    except Exception:
+                        pass  # el control ya no está en pantalla
+            # time.sleep(0.5)
+            parar.wait(0.2)

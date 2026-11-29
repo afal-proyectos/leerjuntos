@@ -2,11 +2,18 @@
 
 import flet as ft
 
-from presentacion.ui_comun import AZUL, BLANCO, NEGRO, ROJO, boton
+from presentacion.ui_comun import (
+    AZUL,
+    AZULHARRY,
+    BLANCO,
+    NARANJOHARRY,
+    ROJO,
+    boton,
+)
 
 
 def crear_dialogo(ui, mensaje: str = "") -> ft.AlertDialog:
-    error = ft.Text("", color=ROJO, size=12)
+    error = ft.Text("", color=BLANCO, size=12)
 
     def ingresar(e) -> None:
         exito, mensaje, usuario = ui.servicio_auth.iniciar_sesion(
@@ -21,24 +28,66 @@ def crear_dialogo(ui, mensaje: str = "") -> ft.AlertDialog:
     def nueva_cuenta(e) -> None:
         ui.abrir_dialogo("11_nueva_cuenta")
 
-    apodo = ft.TextField(label="Apodo", max_length=8, autofocus=True, color=NEGRO)
+    apodo = ft.TextField(
+        label=ft.Text(
+            "Apodo",
+            color=BLANCO,
+        ),
+        max_length=8,
+        autofocus=True,
+        color=BLANCO,
+    )
     clave = ft.TextField(
-        label="Contraseña",
+        label=ft.Text(
+            "Contraseña",
+            color=BLANCO,
+        ),
         password=True,
         can_reveal_password=True,
         max_length=8,
-        color=NEGRO,
+        color=BLANCO,
         on_submit=ingresar,
     )
 
     return ft.AlertDialog(
         modal=True,
-        bgcolor=BLANCO,
-        title=ft.Text("LeerJuntos", color=NEGRO),
+        bgcolor=AZULHARRY,
+        title=ft.Column(
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            controls=[
+                ft.Text(
+                    "TIME TURNER",
+                    color=BLANCO,
+                    text_align=ft.TextAlign.CENTER,
+                    size=40,
+                    weight=ft.FontWeight.BOLD,
+                ),
+                ft.Text(
+                    "Mide tu lectura, conoce tu ritmo y sabe exactamente cuándo terminarás cada libro",
+                    color=BLANCO,
+                    text_align=ft.TextAlign.CENTER,
+                    size=14,
+                ),
+            ],
+        ),
         content=ft.Column(
             [ft.Text(mensaje, color=AZUL, size=12), apodo, clave, error],
             tight=True,
             width=300,
         ),
-        actions=[boton("Crear cuenta", nueva_cuenta), boton("Ingresar", ingresar)],
+        actions=ft.Column(
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+            controls=[
+                boton(
+                    texto=ft.Text("Ingresar", color=AZULHARRY),
+                    on_click=ingresar,
+                    bgcolor=NARANJOHARRY,
+                ),
+                boton(
+                    texto=ft.Text("Crear cuenta", color=BLANCO),
+                    on_click=nueva_cuenta,
+                    bgcolor=ROJO,
+                ),
+            ],
+        ),
     )

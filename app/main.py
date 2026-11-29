@@ -19,7 +19,7 @@ from presentacion.app_flet import ControladorUI
 
 
 def main():
-    print("Iniciando LeerJuntos Flet UI...")
+    print("Iniciando TimeTurner Flet UI...")
     # 1. Instanciar Repositorio JSON (crea data/libros.json y data/sesiones.json si no existen)
     repo_local = RepositorioJSON(ruta_base=os.path.join(BASE, "data"))
 

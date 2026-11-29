@@ -10,7 +10,7 @@ actor "API Libros (OpenLibrary)" as api_libros << System >>
 ' El Administrador de Grupo Lector hereda los casos de uso del Lector
 admin --|> lector
 
-rectangle "Sistema LeerJuntos" {
+rectangle "Sistema Timer Turner" {
     usecase "Administrar Cuenta de Usuario" as UC_Admin
     usecase "Crear, Iniciar, Modificar y Borrar Cuenta" as UC_Admin_tareas
     usecase "Registrar Libro Personal" as UC_RegLibro

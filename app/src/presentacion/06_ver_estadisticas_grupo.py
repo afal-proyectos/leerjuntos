@@ -9,19 +9,23 @@ lecturas, no competir. Los miembros se ordenan por apodo.
 import flet as ft
 
 from presentacion.ui_comun import (
-    AZUL,
+    AZULHARRY,
     BLANCO,
     GRIS_BARRA,
+    NARANJOHARRY,
+    ROJO,
     encabezado,
     tarjeta,
     texto,
 )
 
+FONDO = GRIS_BARRA
+
 
 def construir(ui, grupo) -> ft.Control:
     filas = [
         encabezado(grupo.nombre, lambda e: ui.navegar("05_ver_grupos")),
-        texto("Lo que está leyendo cada miembro del grupo", 12),
+        texto("Lo que está leyendo cada miembro del grupo", 12, color=AZULHARRY),
     ]
     yo = ui.usuario["id_usuario"]
 
@@ -34,11 +38,11 @@ def construir(ui, grupo) -> ft.Control:
         boton_stats = ft.Container(
             content=ft.IconButton(
                 icon=ft.Icons.BAR_CHART,
-                icon_color=BLANCO,
+                icon_color=AZULHARRY,
                 tooltip="Estadísticas de " + miembro["apodo"],
                 on_click=ver_usuario,
             ),
-            bgcolor=AZUL,
+            bgcolor=NARANJOHARRY,
             border_radius=8,
         )
 
@@ -51,7 +55,7 @@ def construir(ui, grupo) -> ft.Control:
 
         recientes = ui.resumen_libros(miembro["id_usuario"])[:4]
         if not recientes:
-            contenido.append(texto("Aún no ha registrado libros.", 12))
+            contenido.append(texto("Aún no ha registrado libros.", 12, color=AZULHARRY))
 
         for r in recientes:
             libro = r["libro"]
@@ -68,10 +72,14 @@ def construir(ui, grupo) -> ft.Control:
                             texto(libro.titulo, 14, negrita=True),
                             ft.ProgressBar(
                                 value=r["porcentaje"] / 100,
-                                color=AZUL,
+                                color=AZULHARRY,
                                 bgcolor=GRIS_BARRA,
                             ),
-                            texto(f"{libro.autor} · {r['porcentaje']}%", 11),
+                            texto(
+                                f"{libro.autor} · {r['porcentaje']}%",
+                                11,
+                                color=AZULHARRY,
+                            ),
                         ],
                         spacing=3,
                     ),
@@ -80,7 +88,7 @@ def construir(ui, grupo) -> ft.Control:
                 )
             )
 
-        filas.append(tarjeta(ft.Column(contenido, spacing=6)))
+        filas.append(tarjeta(ft.Column(contenido, spacing=6), bgcolor=BLANCO))
 
     return ft.Column(
         filas, spacing=10, horizontal_alignment=ft.CrossAxisAlignment.STRETCH

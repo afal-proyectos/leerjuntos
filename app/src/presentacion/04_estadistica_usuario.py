@@ -5,6 +5,9 @@ from datetime import UTC, datetime
 import flet as ft
 
 from presentacion.estadisticas import contenido_estadistica_usuario
+from presentacion.ui_comun import GRIS_BARRA
+
+FONDO = GRIS_BARRA
 
 
 def construir(ui) -> ft.Control:

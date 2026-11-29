@@ -2,15 +2,15 @@
 
 import flet as ft
 
-from presentacion.ui_comun import BLANCO, NEGRO, ROJO, boton
+from presentacion.ui_comun import AZULHARRY, BLANCO, NARANJOHARRY, ROJO, boton
 
 
 def crear_dialogo(ui) -> ft.AlertDialog:
-    titulo = ft.TextField(label="Título", autofocus=True, color=NEGRO)
-    autor = ft.TextField(label="Autor", color=NEGRO)
-    genero = ft.TextField(label="Género literario", color=NEGRO)
+    titulo = ft.TextField(label="Título", autofocus=True, color=AZULHARRY)
+    autor = ft.TextField(label="Autor", color=AZULHARRY)
+    genero = ft.TextField(label="Género literario", color=AZULHARRY)
     paginas = ft.TextField(
-        label="Total de páginas", keyboard_type=ft.KeyboardType.NUMBER, color=NEGRO
+        label="Total de páginas", keyboard_type=ft.KeyboardType.NUMBER, color=AZULHARRY
     )
     error = ft.Text("", color=ROJO, size=12)
 
@@ -49,9 +49,17 @@ def crear_dialogo(ui) -> ft.AlertDialog:
     return ft.AlertDialog(
         modal=True,
         bgcolor=BLANCO,
-        title=ft.Text("Nuevo libro", color=NEGRO),
+        title=ft.Text(
+            "Nuevo libro",
+            color=AZULHARRY,
+            text_align=ft.TextAlign.CENTER,
+            weight=ft.FontWeight.BOLD,
+        ),
         content=ft.Column(
             [titulo, autor, genero, paginas, error], tight=True, width=300
         ),
-        actions=[boton("Cancelar", cancelar, rojo=True), boton("Guardar", guardar)],
+        actions=[
+            boton(ft.Text("Cancelar", color=BLANCO), cancelar, bgcolor=ROJO),
+            boton(ft.Text("Guardar", color=AZULHARRY), guardar, color=NARANJOHARRY),
+        ],
     )

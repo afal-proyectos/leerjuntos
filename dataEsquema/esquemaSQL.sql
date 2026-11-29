@@ -1,5 +1,5 @@
 -- ========================================================
--- ESQUEMA DE BASE DE DATOS PARA LEERJUNTOS (SUPABASE / POSTGRESQL)
+-- ESQUEMA DE BASE DE DATOS PARA Time Tuner (SUPABASE / POSTGRESQL)
 -- ========================================================
 
 -- 1. Habilitar extensión para generación de UUIDs

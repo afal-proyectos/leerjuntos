@@ -3,16 +3,19 @@
 import flet as ft
 
 from presentacion.ui_comun import (
-    AZUL,
-    GRIS_CLARO,
-    NEGRO,
+    AZULHARRY,
+    BLANCO,
+    GRIS_BARRA,
+    NARANJOHARRY,
     ROJO,
+    VERDEHARRY,
     boton,
     encabezado,
     tarjeta,
     texto,
 )
 
+FONDO = GRIS_BARRA
 # Mensajes de ánimo predefinidos: (etiqueta del botón, mensaje enviado)
 ANIMOS = [
     ("👏 ¡Dale!", "👏 ¡Excelente ritmo de lectura!"),
@@ -27,7 +30,7 @@ def construir(ui, grupo) -> ft.Control:
     es_moderador = grupo.admin_id == yo
 
     lista = ft.Column(spacing=6)
-    campo = ft.TextField(label="Escribe un mensaje...", color=NEGRO, expand=True)
+    campo = ft.TextField(label="Escribe un mensaje...", color=AZULHARRY, expand=True)
 
     def pintar() -> None:
         """Reconstruye la lista de mensajes (sin actualizar la página)."""
@@ -39,7 +42,10 @@ def construir(ui, grupo) -> ft.Control:
             autor = "Tú" if m.usuario_id == yo else ui.apodo_de(m.usuario_id)
             fila = [
                 ft.Column(
-                    [texto(autor, 11, negrita=True), texto(m.informacion, 14)],
+                    [
+                        texto(autor, 11, negrita=True, color=AZULHARRY),
+                        texto(m.informacion, 14, color=AZULHARRY),
+                    ],
                     spacing=2,
                     expand=True,
                 )
@@ -53,7 +59,7 @@ def construir(ui, grupo) -> ft.Control:
                         on_click=lambda e, mid=m.id_mensaje: borrar(mid),
                     )
                 )
-            lista.controls.append(tarjeta(ft.Row(fila)))
+            lista.controls.append(tarjeta(ft.Row(fila), bgcolor=BLANCO))
 
     def cargar() -> None:
         pintar()
@@ -85,7 +91,7 @@ def construir(ui, grupo) -> ft.Control:
             ),
             ft.IconButton(
                 icon=ft.Icons.REFRESH,
-                icon_color=AZUL,
+                icon_color=AZULHARRY,
                 tooltip="Actualizar",
                 on_click=lambda e: cargar(),
             ),
@@ -94,7 +100,12 @@ def construir(ui, grupo) -> ft.Control:
 
     animos = ft.Row(
         [
-            boton(etiqueta, lambda e, t=msg: enviar(t, "STICKER"), tam=12)
+            boton(
+                ft.Text(etiqueta, color=AZULHARRY),
+                lambda e, t=msg: enviar(t, "STICKER"),
+                tam=12,
+                bgcolor=NARANJOHARRY,
+            )
             for etiqueta, msg in ANIMOS
         ],
         scroll=ft.ScrollMode.AUTO,
@@ -105,7 +116,16 @@ def construir(ui, grupo) -> ft.Control:
             cabecera,
             lista,
             animos,
-            ft.Row([campo, boton("Enviar", enviar_texto)]),
+            ft.Row(
+                [
+                    campo,
+                    boton(
+                        ft.Text("Enviar", color=AZULHARRY),
+                        enviar_texto,
+                        bgcolor=VERDEHARRY,
+                    ),
+                ]
+            ),
         ],
         spacing=10,
     )

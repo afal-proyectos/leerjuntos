@@ -4,10 +4,11 @@ import flet as ft
 from dominio.models_sesion import EstadoSesion
 
 from presentacion.ui_comun import (
-    AZUL,
+    AZULHARRY,
     BLANCO,
-    NEGRO,
+    NARANJOHARRY,
     ROJO,
+    VERDEHARRY,
     boton,
     contenido_boton,
     tarjeta,
@@ -19,23 +20,43 @@ def construir(ui) -> ft.Control:
     libro = ui.libro_activo
 
     reloj = ft.Text(
-        ui.cronometro_texto(), size=64, weight=ft.FontWeight.BOLD, color=NEGRO
+        ui.cronometro_texto(), size=64, weight=ft.FontWeight.BOLD, color=BLANCO
     )
-    aviso = ft.Text(ui.mensaje, size=13, color=AZUL, text_align=ft.TextAlign.CENTER)
+    aviso = ft.Text(ui.mensaje, size=13, color=BLANCO, text_align=ft.TextAlign.CENTER)
 
-    btn_inicio = boton("Inicio", icono=ft.Icons.PLAY_ARROW, expand=True)
-    btn_pausa = boton("Pausa", icono=ft.Icons.PAUSE, expand=True)
-    btn_stop = boton("Stop", icono=ft.Icons.STOP, expand=True)
+    btn_inicio = boton(
+        texto=ft.Text("Inicio", color=AZULHARRY),
+        icono=ft.Icons.PLAY_ARROW,
+        bgcolor=VERDEHARRY,
+        expand=True,
+    )
+    btn_pausa = boton(
+        texto=ft.Text("Pausa", color=AZULHARRY),
+        icono=ft.Icons.PAUSE,
+        bgcolor=NARANJOHARRY,
+        expand=True,
+    )
+    btn_stop = boton(
+        texto=ft.Text("Fin Sesión", color=BLANCO),
+        icono=ft.Icons.STOP,
+        bgcolor=ROJO,
+        expand=True,
+    )
 
     def _estado_botones() -> None:
         activa = ui.sesion_activa
-        btn_inicio.disabled = activa or libro is None
-        btn_pausa.disabled = not activa
-        btn_stop.disabled = not activa
+        btn_inicio.visible = not activa
+        btn_pausa.visible = activa
+        btn_stop.visible = activa
+        # seguridad: sin libro seleccionado no se puede iniciar
+        btn_inicio.disabled = libro is None
+
         if ui.sesion_pausada:
-            btn_pausa.content = contenido_boton("Reanudar", ft.Icons.PLAY_ARROW)
+            btn_pausa.content = contenido_boton(
+                ft.Text("Reanudar"), ft.Icons.PLAY_ARROW
+            )
         else:
-            btn_pausa.content = contenido_boton("Pausa", ft.Icons.PAUSE)
+            btn_pausa.content = contenido_boton(ft.Text("Pausa"), ft.Icons.PAUSE)
 
     def refrescar() -> None:
         _estado_botones()
@@ -69,7 +90,9 @@ def construir(ui) -> ft.Control:
             18,
             negrita=True,
             centrado=True,
+            color=AZULHARRY,
         ),
+        bgcolor=BLANCO,
     )
     tarjeta_libro.alignment = ft.Alignment(0, 0)
 
@@ -77,7 +100,9 @@ def construir(ui) -> ft.Control:
         [
             ft.Row(
                 [
-                    texto(f"Hola {ui.usuario['apodo']}", 26, negrita=True),
+                    texto(
+                        f"Hola {ui.usuario['apodo']}", 26, negrita=True, color=BLANCO
+                    ),
                     ft.IconButton(
                         icon=ft.Icons.LOGOUT,
                         icon_color=ROJO,
@@ -91,16 +116,18 @@ def construir(ui) -> ft.Control:
             ft.Row(
                 [
                     boton(
-                        "Biblioteca",
+                        ft.Text("Cambiar Libro", color=AZULHARRY),
                         lambda e: ui.abrir_dialogo("12_lista_biblioteca"),
                         icono=ft.Icons.MENU_BOOK,
                         expand=True,
+                        bgcolor=NARANJOHARRY,
                     ),
                     boton(
-                        "Grupos",
+                        ft.Text("Tus Grupos", color=AZULHARRY),
                         lambda e: ui.navegar("05_ver_grupos"),
                         icono=ft.Icons.GROUP,
                         expand=True,
+                        bgcolor=NARANJOHARRY,
                     ),
                 ],
                 spacing=8,
@@ -132,7 +159,7 @@ def dialogo_pagina_inicial(ui, al_terminar) -> ft.AlertDialog:
         value=str(ui.pagina_sugerida()),
         keyboard_type=ft.KeyboardType.NUMBER,
         autofocus=True,
-        color=NEGRO,
+        color=AZULHARRY,
     )
     error = ft.Text("", color=ROJO, size=12)
 
@@ -155,9 +182,29 @@ def dialogo_pagina_inicial(ui, al_terminar) -> ft.AlertDialog:
     return ft.AlertDialog(
         modal=True,
         bgcolor=BLANCO,
-        title=ft.Text("Página inicial", color=NEGRO),
+        title=ft.Text(
+            "Primera página de la sesión",
+            color=AZULHARRY,
+            weight=ft.FontWeight.BOLD,
+            text_align=ft.TextAlign.CENTER,
+        ),
         content=ft.Column([campo, error], tight=True),
-        actions=[boton("Cancelar", cancelar, rojo=True), boton("Comenzar", aceptar)],
+        actions=[
+            ft.Row(
+                controls=[
+                    boton(
+                        texto=ft.Text("Cancelar", color=BLANCO),
+                        on_click=cancelar,
+                        bgcolor=ROJO,
+                    ),
+                    boton(
+                        texto=ft.Text("Comenzar", color=AZULHARRY),
+                        on_click=aceptar,
+                        bgcolor=NARANJOHARRY,
+                    ),
+                ],
+            )
+        ],
     )
 
 
@@ -170,10 +217,10 @@ def dialogo_pagina_final(ui, al_terminar) -> ft.AlertDialog:
         sesion.pausar()
 
     campo = ft.TextField(
-        label="Página en la que terminas",
+        label="Página",
         keyboard_type=ft.KeyboardType.NUMBER,
         autofocus=True,
-        color=NEGRO,
+        color=AZULHARRY,
     )
     error = ft.Text("", color=ROJO, size=12)
 
@@ -203,7 +250,28 @@ def dialogo_pagina_final(ui, al_terminar) -> ft.AlertDialog:
     return ft.AlertDialog(
         modal=True,
         bgcolor=BLANCO,
-        title=ft.Text("Página final", color=NEGRO),
+        title=ft.Text(
+            "Última página de la sesión",
+            color=AZULHARRY,
+            text_align=ft.TextAlign.CENTER,
+            weight=ft.FontWeight.BOLD,
+        ),
         content=ft.Column([campo, error], tight=True),
-        actions=[boton("Cancelar", cancelar, rojo=True), boton("Guardar", aceptar)],
+        actions=[
+            ft.Row(
+                controls=[
+                    boton(
+                        texto=ft.Text("Cancelar", color=BLANCO),
+                        on_click=cancelar,
+                        bgcolor=ROJO,
+                    ),
+                    boton(
+                        texto=ft.Text("Guardar", color=AZULHARRY),
+                        on_click=aceptar,
+                        bgcolor=NARANJOHARRY,
+                        expand=True,
+                    ),
+                ],
+            )
+        ],
     )

@@ -54,5 +54,13 @@
         "informacion": "Soy esclavo del Minsal",
         "tipo": "TEXTO",
         "fecha_envio": "2026-11-28T04:48:11.022240+00:00"
+    },
+    {
+        "id_mensaje": "8b5a0b08-23f9-4f35-8ab2-bca688feae19",
+        "grupo_id": "37d68949-6203-4069-b901-b297ed8b9146",
+        "usuario_id": "6f2fa089-96f5-4921-af72-d5361e7e032b",
+        "informacion": "¡Estamos en la B!",
+        "tipo": "TEXTO",
+        "fecha_envio": "2026-11-29T01:13:41.336083+00:00"
     }
 ]

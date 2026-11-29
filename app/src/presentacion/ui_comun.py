@@ -1,7 +1,10 @@
-"""Componentes y colores compartidos por todas las vistas de LeerJuntos."""
+"""Componentes y colores compartidos por todas las vistas de Time Tuner."""
 
 import flet as ft
 
+VERDEHARRY = "#118d42"
+NARANJOHARRY = "#D59304"
+AZULHARRY = "#09031D"
 AZUL = "#1565C0"
 ROJO = "#C62828"
 NEGRO = "#000000"
@@ -13,12 +16,12 @@ GRIS_BARRA = "#D0D0D0"
 _ClaseBoton = getattr(ft, "Button", None) or ft.ElevatedButton
 
 
-def contenido_boton(texto: str, icono=None, tam: int = 14) -> ft.Control:
+def contenido_boton(texto: ft.Text, icono=None, tam: int = 14) -> ft.Control:
     """Contenido (icono + texto en blanco) de un botón."""
     hijos = []
     if icono:
-        hijos.append(ft.Icon(icono, color=BLANCO, size=tam + 4))
-    hijos.append(ft.Text(texto, color=BLANCO, size=tam))
+        hijos.append(ft.Icon(icono, color=AZULHARRY, size=tam + 4))
+    hijos.append(texto)  # (ft.Text(texto, color=BLANCO, size=tam))
     return ft.Row(
         hijos,
         alignment=ft.MainAxisAlignment.CENTER,
@@ -28,39 +31,47 @@ def contenido_boton(texto: str, icono=None, tam: int = 14) -> ft.Control:
 
 
 def boton(
-    texto: str,
+    texto: ft.Text,
     on_click=None,
-    rojo: bool = False,
+    # rojo: bool = False,
     icono=None,
     disabled: bool = False,
     expand: bool = False,
     tam: int = 14,
+    bgcolor=None,
+    color=None,
+    height=None,
 ):
     """Botón estándar: azul con texto blanco, o rojo para acciones críticas."""
     return _ClaseBoton(
         content=contenido_boton(texto, icono, tam),
-        bgcolor=ROJO if rojo else AZUL,
-        color=BLANCO,
+        bgcolor=bgcolor,  # if rojo else AZUL,
+        color=color,
         on_click=on_click,
         disabled=disabled,
         expand=expand,
+        height=height,
     )
 
 
-def texto(valor: str, tam: int = 14, negrita: bool = False, centrado: bool = False):
+def texto(
+    valor: str, tam: int = 14, negrita: bool = False, centrado: bool = False, color=None
+):
     return ft.Text(
         valor,
         size=tam,
-        color=NEGRO,
+        color=color,
         weight=ft.FontWeight.BOLD if negrita else None,
         text_align=ft.TextAlign.CENTER if centrado else None,
     )
 
 
-def tarjeta(contenido, ancho=None, alto=None, on_click=None, expand=False):
+def tarjeta(
+    contenido, ancho=None, alto=None, on_click=None, expand=False, bgcolor=None
+):
     return ft.Container(
         content=contenido,
-        bgcolor="#F2F2F2",  # "#0B0B36",
+        bgcolor=bgcolor,  # "#0B0B36",
         border_radius=12,
         padding=14,
         width=ancho,
@@ -71,19 +82,23 @@ def tarjeta(contenido, ancho=None, alto=None, on_click=None, expand=False):
 
 
 def tarjeta_estadistica(titulo: str, valor: str, detalle: str = "", cuadrada=True):
-    """Tarjeta con título pequeño, valor grande y detalle opcional."""
+    """Tarjeta blanca con todo el texto en AZULHARRY."""
+    hijos = [
+        texto(titulo, 12, color=AZULHARRY),
+        texto(valor, 22, negrita=True, color=AZULHARRY),
+    ]
+    if detalle:
+        hijos.append(texto(detalle, 11, color=AZULHARRY))
+
     contenido = ft.Column(
-        [
-            texto(titulo, 12),
-            texto(valor, 24, negrita=True),
-            texto(detalle, 11) if detalle else ft.Container(),
-        ],
+        hijos,
         spacing=6,
         alignment=ft.MainAxisAlignment.CENTER,
+        horizontal_alignment=ft.CrossAxisAlignment.START,
     )
     if cuadrada:
-        return tarjeta(contenido, ancho=170, alto=170)
-    return tarjeta(contenido)
+        return tarjeta(contenido, ancho=170, alto=170, bgcolor=BLANCO)
+    return tarjeta(contenido, bgcolor=BLANCO)
 
 
 def encabezado(titulo: str, on_volver) -> ft.Row:
@@ -91,11 +106,11 @@ def encabezado(titulo: str, on_volver) -> ft.Row:
         [
             ft.IconButton(
                 icon=ft.Icons.ARROW_BACK,
-                icon_color=NEGRO,
+                icon_color=AZULHARRY,
                 tooltip="Volver",
                 on_click=on_volver,
             ),
-            texto(titulo, 22, negrita=True),
+            texto(titulo, 22, negrita=True, color=AZULHARRY),
         ],
         vertical_alignment=ft.CrossAxisAlignment.CENTER,
     )
