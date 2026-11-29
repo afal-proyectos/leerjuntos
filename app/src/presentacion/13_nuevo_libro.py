@@ -60,6 +60,6 @@ def crear_dialogo(ui) -> ft.AlertDialog:
         ),
         actions=[
             boton(ft.Text("Cancelar", color=BLANCO), cancelar, bgcolor=ROJO),
-            boton(ft.Text("Guardar", color=AZULHARRY), guardar, color=NARANJOHARRY),
+            boton(ft.Text("Guardar", color=AZULHARRY), guardar, bgcolor=NARANJOHARRY),
         ],
     )

@@ -62,5 +62,13 @@
         "informacion": "¡Estamos en la B!",
         "tipo": "TEXTO",
         "fecha_envio": "2026-11-29T01:13:41.336083+00:00"
+    },
+    {
+        "id_mensaje": "7a1b0e72-12b4-44f2-bc4c-17977ad6535d",
+        "grupo_id": "37d68949-6203-4069-b901-b297ed8b9146",
+        "usuario_id": "6812aa17-c524-4ec9-848c-6bcfb1861f76",
+        "informacion": "Estoy enfermita",
+        "tipo": "TEXTO",
+        "fecha_envio": "2026-11-29T03:27:59.047250+00:00"
     }
 ]
