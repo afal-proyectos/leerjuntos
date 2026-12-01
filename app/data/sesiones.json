@@ -295,5 +295,27 @@
         "fin_utc": "2026-11-29T03:25:24.074601+00:00",
         "minutos_pausa": 0.07116378333333334,
         "estado": "GUARDADA"
+    },
+    {
+        "id_sesion": "192aa11e-271a-409c-87eb-7bdff8353c27",
+        "libro_id": "b349763a-6b31-47a5-a83d-aaf8032112c4",
+        "usuario_id": "6f2fa089-96f5-4921-af72-d5361e7e032b",
+        "pagina_inicio": 0,
+        "pagina_fin": 12,
+        "inicio_utc": "2026-11-30T22:08:41.366870+00:00",
+        "fin_utc": "2026-11-30T22:12:10.121830+00:00",
+        "minutos_pausa": 0.0779763,
+        "estado": "GUARDADA"
+    },
+    {
+        "id_sesion": "855c3fa7-e4a9-45f8-8237-a83654b1cd0c",
+        "libro_id": "b349763a-6b31-47a5-a83d-aaf8032112c4",
+        "usuario_id": "6f2fa089-96f5-4921-af72-d5361e7e032b",
+        "pagina_inicio": 12,
+        "pagina_fin": 13,
+        "inicio_utc": "2026-11-30T22:13:11.855358+00:00",
+        "fin_utc": "2026-11-30T22:14:16.401421+00:00",
+        "minutos_pausa": 0.9930824666666667,
+        "estado": "GUARDADA"
     }
 ]

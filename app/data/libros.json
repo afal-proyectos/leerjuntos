@@ -151,5 +151,14 @@
         "genero": "Infantil",
         "total_paginas": 250,
         "portada_url": ""
+    },
+    {
+        "id_libro": "b349763a-6b31-47a5-a83d-aaf8032112c4",
+        "usuario_id": "6f2fa089-96f5-4921-af72-d5361e7e032b",
+        "titulo": "Harry Potter y la Piedra Filosofal",
+        "autor": "J.K.Rowling",
+        "genero": "Infantil",
+        "total_paginas": 250,
+        "portada_url": ""
     }
 ]
