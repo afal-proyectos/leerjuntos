@@ -9,6 +9,7 @@ import base64
 import inspect
 from datetime import UTC, datetime
 from io import BytesIO
+from math import ceil
 
 import flet as ft
 from dominio.calcular_proyecciones import CalculadorProyecciones
@@ -155,6 +156,75 @@ def _tabla_sesiones(sesiones) -> ft.Control:
     return ft.Row([tarjeta(ft.Column(filas, spacing=6), bgcolor=BLANCO, expand=True)])
 
 
+def _tarjeta_proyeccion(ppm: float, paginas_faltantes: int) -> ft.Control:
+    """Tarjeta con deslizador (minutos de lectura al día) y días estimados para terminar."""
+    minutos_ini = 30
+
+    txt_minutos = texto("", 15, negrita=True, color=AZULHARRY)
+    txt_dias = texto("", 34, negrita=True, color=AZULHARRY)
+    txt_calculo = texto("", 12, color=AZULHARRY)
+
+    def refrescar(minutos: int) -> None:
+        h, m = divmod(minutos, 60)
+        txt_minutos.value = f"{minutos} min" + (f"  ({h} h {m} min)" if h else "")
+
+        if paginas_faltantes <= 0:
+            txt_dias.value = "0"
+            txt_calculo.value = "Libro completado: no quedan páginas por leer."
+        elif ppm <= 0:
+            txt_dias.value = "—"
+            txt_calculo.value = (
+                "Aún no hay datos de velocidad: registra al menos una sesión."
+            )
+        else:
+            paginas_dia = ppm * minutos
+            dias_exactos = paginas_faltantes / paginas_dia
+            dias = ceil(dias_exactos)
+            txt_dias.value = str(dias)
+            txt_calculo.value = (
+                f"= {paginas_faltantes} ÷ ({ppm} × {minutos})\n"
+                f"= {paginas_faltantes} ÷ {paginas_dia:.1f} = {dias_exactos:.1f} → {dias} días"
+            )
+
+    deslizador = ft.Slider(
+        min=10,
+        max=180,
+        divisions=34,  # pasos de 5 minutos
+        value=minutos_ini,
+        active_color=AZULHARRY,
+        thumb_color=AZULHARRY,
+        inactive_color=GRIS_BARRA,
+    )
+
+    contenido = ft.Column(
+        [
+            texto("Minutos de lectura al día", 12, color=AZULHARRY),
+            txt_minutos,
+            deslizador,
+            ft.Divider(height=1, color=GRIS_BARRA),
+            texto("Días para terminar", 12, color=AZULHARRY),
+            txt_dias,
+            texto(
+                "Días = págs faltantes ÷ (velocidad × minutos al día)",
+                12,
+                negrita=True,
+                color=AZULHARRY,
+            ),
+            txt_calculo,
+        ],
+        spacing=6,
+    )
+    raiz = tarjeta(contenido, bgcolor=BLANCO, expand=True)
+
+    def al_cambiar(e) -> None:
+        refrescar(int(round(e.control.value)))
+        raiz.update()
+
+    deslizador.on_change = al_cambiar
+    refrescar(minutos_ini)
+    return ft.Row([raiz])
+
+
 # --------------------------------------------------------------
 
 
@@ -254,26 +324,12 @@ def contenido_estadistica_libro(
             ft.Row([grafico], alignment=centro),
             nota,
             *filas_tarjetas,
+            texto("Estimar proyección", 18, negrita=True, color=AZULHARRY),
+            _tarjeta_proyeccion(ppm, paginas_faltantes),
             _tabla_sesiones(sesiones),
         ],
         spacing=12,
     )
-
-    """
-    return ft.Column(
-        [
-            encabezado("Estadísticas", on_volver),
-            texto(libro.titulo, 18, negrita=True, color=AZULHARRY),
-            texto(subtitulo, 12, color=AZULHARRY) if subtitulo else ft.Container(),
-            ft.Row([grafico], alignment=centro),
-            nota,
-            ft.Row(tarjetas[:2], alignment=centro),
-            ft.Row(tarjetas[2:], alignment=centro),
-        ],
-        spacing=12,
-    )
-
-    """
 
 
 # --------------------------------------------------------------------------
