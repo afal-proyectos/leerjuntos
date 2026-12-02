@@ -24,6 +24,34 @@ def construir(ui) -> ft.Control:
     )
     aviso = ft.Text(ui.mensaje, size=13, color=BLANCO, text_align=ft.TextAlign.CENTER)
 
+    # --- Ocultar/mostrar cronómetro (solo visual) ---
+    oculto = getattr(ui, "reloj_oculto", False)  # persiste al navegar entre vistas
+    frase = ft.Text(
+        "Leer es más que una tarea",
+        size=24,
+        weight=ft.FontWeight.BOLD,
+        color=BLANCO,
+        text_align=ft.TextAlign.CENTER,
+    )
+    reloj.visible = not oculto
+    frase.visible = oculto
+
+    btn_ojo = ft.IconButton(
+        icon=ft.Icons.VISIBILITY_OFF if not oculto else ft.Icons.VISIBILITY,
+        icon_color=BLANCO,
+        tooltip="Ocultar / mostrar cronómetro",
+    )
+
+    def alternar_reloj(e) -> None:
+        ui.reloj_oculto = not getattr(ui, "reloj_oculto", False)
+        reloj.visible = not ui.reloj_oculto
+        frase.visible = ui.reloj_oculto
+        btn_ojo.icon = (
+            ft.Icons.VISIBILITY if ui.reloj_oculto else ft.Icons.VISIBILITY_OFF
+        )
+        ui.page.update()
+
+    btn_ojo.on_click = alternar_reloj
     btn_inicio = boton(
         texto=ft.Text("Inicio", color=AZULHARRY),
         icono=ft.Icons.PLAY_ARROW,
@@ -133,7 +161,12 @@ def construir(ui) -> ft.Control:
                 spacing=8,
             ),
             ft.Container(height=30),
-            ft.Row([reloj], alignment=ft.MainAxisAlignment.CENTER),
+            ft.Row([btn_ojo], alignment=ft.MainAxisAlignment.CENTER),
+            ft.Container(
+                content=ft.Row([reloj, frase], alignment=ft.MainAxisAlignment.CENTER),
+                height=90,
+                alignment=ft.Alignment(0, 0),
+            ),
             ft.Row([btn_inicio, btn_pausa, btn_stop], spacing=8),
             ft.Row([aviso], alignment=ft.MainAxisAlignment.CENTER),
         ],

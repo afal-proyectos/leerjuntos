@@ -22,6 +22,7 @@ from presentacion.ui_comun import (
     NARANJOHARRY,
     encabezado,
     fmt_minutos,
+    tarjeta,
     tarjeta_estadistica,
     texto,
 )
@@ -93,6 +94,69 @@ def _imagen(png_b64: str) -> ft.Image:
     return ft.Image(src=png_b64, width=400, height=270)
 
 
+# -------------------------Nueva info-----------------------------------
+
+
+def _tabla_sesiones(sesiones) -> ft.Control:
+    """Tarjeta con la tabla de sesiones del libro y una fila de totales."""
+    ordenadas = sorted(
+        sesiones,
+        key=lambda s: s.inicio_utc or datetime.min.replace(tzinfo=UTC),
+    )
+    # (flex, alineación) por columna: N°, Día, Hora, Duración, Págs
+    anchos = [1, 3, 2, 3, 2]
+
+    def fila(celdas, negrita=False) -> ft.Row:
+        return ft.Row(
+            [
+                ft.Container(
+                    content=texto(str(c), 12, negrita=negrita, color=AZULHARRY),
+                    expand=w,
+                )
+                for c, w in zip(celdas, anchos)
+            ],
+            spacing=4,
+        )
+
+    filas = [
+        texto("Sesiones de lectura", 16, negrita=True, color=AZULHARRY),
+        fila(["N°", "Día", "Hora", "Duración", "Págs"], negrita=True),
+        ft.Divider(height=1, color=GRIS_BARRA),
+    ]
+
+    total_min = 0.0
+    total_pag = 0
+    for i, s in enumerate(ordenadas, 1):
+        minutos = s.calcular_minutos_netos()
+        paginas = s.calcular_paginas_leidas()
+        total_min += minutos
+        total_pag += paginas
+        # inicio_utc está en UTC: se muestra en la hora local del equipo
+        local = s.inicio_utc.astimezone() if s.inicio_utc else None
+        filas.append(
+            fila(
+                [
+                    i,
+                    local.strftime("%d-%m-%Y") if local else "—",
+                    local.strftime("%H:%M") if local else "—",
+                    fmt_minutos(minutos),
+                    paginas,
+                ]
+            )
+        )
+
+    filas.append(ft.Divider(height=1, color=GRIS_BARRA))
+    filas.append(texto("Totales", 12, negrita=True, color=AZULHARRY))
+    filas.append(
+        fila([len(ordenadas), "", "", fmt_minutos(total_min), total_pag], True)
+    )
+
+    return ft.Row([tarjeta(ft.Column(filas, spacing=6), bgcolor=BLANCO, expand=True)])
+
+
+# --------------------------------------------------------------
+
+
 def contenido_estadistica_libro(
     ui, libro, on_volver, subtitulo: str = ""
 ) -> ft.Control:
@@ -134,6 +198,19 @@ def contenido_estadistica_libro(
     )
     fecha = "Completado" if proy["completado"] else (proy["fecha_estimada_fin"] or "—")
 
+    # --------------------Nueva info----------------------------------------------
+
+    paginas_faltantes = max(libro.total_paginas - pagina_actual, 0)
+    if paginas_faltantes == 0:
+        tiempo_restante, sesiones_faltantes = "Completado", "0"
+    else:
+        tiempo_restante = fmt_minutos(paginas_faltantes / ppm) if ppm > 0 else "—"
+        sesiones_faltantes = (
+            str(round(paginas_faltantes / prom_pag, 1)) if prom_pag > 0 else "—"
+        )
+
+    # -----------------------------------------------------------------------
+
     tarjetas = [
         tarjeta_estadistica(
             "Hojas leídas",
@@ -149,9 +226,39 @@ def contenido_estadistica_libro(
             f"{fmt_minutos(prom_min)} por sesión",
         ),
         tarjeta_estadistica("Fecha estimada de término", fecha),
+        tarjeta_estadistica(
+            "Tiempo restante",
+            tiempo_restante,
+            "Págs faltantes / velocidad lectora",
+        ),
+        tarjeta_estadistica(
+            "Sesiones faltantes",
+            sesiones_faltantes,
+            "Págs faltantes / págs por sesión",
+        ),
     ]
 
     centro = ft.MainAxisAlignment.CENTER
+
+    filas_tarjetas = [
+        ft.Row(tarjetas[i : i + 2], alignment=centro)
+        for i in range(0, len(tarjetas), 2)
+    ]
+
+    return ft.Column(
+        [
+            encabezado("Estadísticas", on_volver),
+            texto(libro.titulo, 18, negrita=True, color=AZULHARRY),
+            texto(subtitulo, 12, color=AZULHARRY) if subtitulo else ft.Container(),
+            ft.Row([grafico], alignment=centro),
+            nota,
+            *filas_tarjetas,
+            _tabla_sesiones(sesiones),
+        ],
+        spacing=12,
+    )
+
+    """
     return ft.Column(
         [
             encabezado("Estadísticas", on_volver),
@@ -164,6 +271,8 @@ def contenido_estadistica_libro(
         ],
         spacing=12,
     )
+
+    """
 
 
 # --------------------------------------------------------------------------

@@ -317,5 +317,16 @@
         "fin_utc": "2026-11-30T22:14:16.401421+00:00",
         "minutos_pausa": 0.9930824666666667,
         "estado": "GUARDADA"
+    },
+    {
+        "id_sesion": "bab01a8a-8618-4eca-ab7b-aa3ea1ac90a1",
+        "libro_id": "b349763a-6b31-47a5-a83d-aaf8032112c4",
+        "usuario_id": "6f2fa089-96f5-4921-af72-d5361e7e032b",
+        "pagina_inicio": 13,
+        "pagina_fin": 30,
+        "inicio_utc": "2026-12-02T14:01:10.135032+00:00",
+        "fin_utc": "2026-12-02T14:04:37.091830+00:00",
+        "minutos_pausa": 0.08402598333333335,
+        "estado": "GUARDADA"
     }
 ]
