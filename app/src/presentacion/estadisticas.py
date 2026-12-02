@@ -13,6 +13,7 @@ from io import BytesIO
 import flet as ft
 from dominio.calcular_proyecciones import CalculadorProyecciones
 from dominio.models_sesion import EstadoSesion
+from dominio.servicio_metricas_genero import ServicioMetricasGenero
 from dominio.servicio_metricaspersonal import ServicioMetricasPersonal
 
 from presentacion.ui_comun import (
@@ -323,8 +324,40 @@ def contenido_estadistica_usuario(
         ),
     ]
 
+    # --- Estadísticas por género (año en curso) ---
+    por_genero = ServicioMetricasGenero.calcular_por_genero(todas, libros, ahora.year)
+    bloque_genero = [
+        texto("Estadísticas por género", 18, negrita=True, color=AZULHARRY)
+    ]
+    if not por_genero:
+        bloque_genero.append(
+            texto("Aún no hay sesiones registradas este año.", 12, color=AZULHARRY)
+        )
+    for g in por_genero:
+        bloque_genero.append(texto(g["genero"], 15, negrita=True, color=AZULHARRY))
+        bloque_genero.extend(
+            [
+                tarjeta_estadistica(
+                    "Velocidad lectora",
+                    f"{g['velocidad_ppm']} pág/min",
+                    cuadrada=False,
+                ),
+                tarjeta_estadistica(
+                    "Promedio de páginas por sesión",
+                    f"{g['promedio_paginas_sesion']} págs",
+                    f"{g['total_sesiones']} sesiones totales",
+                    cuadrada=False,
+                ),
+                tarjeta_estadistica(
+                    "Tiempo total dedicado",
+                    fmt_minutos(g["minutos_totales"]),
+                    cuadrada=False,
+                ),
+            ]
+        )
+
     return ft.Column(
-        [encabezado(titulo, on_volver), *tarjetas],
+        [encabezado(titulo, on_volver), *tarjetas, *bloque_genero],
         spacing=10,
         horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
     )

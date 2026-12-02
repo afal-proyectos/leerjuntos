@@ -71,6 +71,13 @@ def construir(ui) -> ft.Control:
         expand=True,
     )
 
+    btn_manual = boton(
+        texto=ft.Text("Agregar sesión sin cronómetro", color=AZULHARRY),
+        icono=ft.Icons.EDIT_NOTE,
+        bgcolor=NARANJOHARRY,
+        expand=True,
+    )
+
     def _estado_botones() -> None:
         activa = ui.sesion_activa
         btn_inicio.visible = not activa
@@ -85,6 +92,8 @@ def construir(ui) -> ft.Control:
             )
         else:
             btn_pausa.content = contenido_boton(ft.Text("Pausa"), ft.Icons.PAUSE)
+            # sin libro, o con una sesión en curso, no se puede agregar a mano
+        btn_manual.disabled = libro is None or activa
 
     def refrescar() -> None:
         _estado_botones()
@@ -109,6 +118,7 @@ def construir(ui) -> ft.Control:
     btn_inicio.on_click = al_iniciar
     btn_pausa.on_click = al_pausar
     btn_stop.on_click = al_detener
+    btn_manual.on_click = lambda e: ui.abrir_dialogo("16_sesion_manual")
     _estado_botones()
     ui.tick_cb = tick
 
@@ -169,6 +179,7 @@ def construir(ui) -> ft.Control:
             ),
             ft.Row([btn_inicio, btn_pausa, btn_stop], spacing=8),
             ft.Row([aviso], alignment=ft.MainAxisAlignment.CENTER),
+            ft.Row([btn_manual], spacing=8),
         ],
         spacing=14,
         horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
