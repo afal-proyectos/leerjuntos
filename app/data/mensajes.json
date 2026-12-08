@@ -70,5 +70,13 @@
         "informacion": "Estoy enfermita",
         "tipo": "TEXTO",
         "fecha_envio": "2026-11-29T03:27:59.047250+00:00"
+    },
+    {
+        "id_mensaje": "2d72c574-ecf2-4e25-b7e9-55a7037a68d7",
+        "grupo_id": "37d68949-6203-4069-b901-b297ed8b9146",
+        "usuario_id": "6f2fa089-96f5-4921-af72-d5361e7e032b",
+        "informacion": "⭐ ¡Sigue así, vas muy bien!",
+        "tipo": "STICKER",
+        "fecha_envio": "2026-12-05T03:08:26.841693+00:00"
     }
 ]

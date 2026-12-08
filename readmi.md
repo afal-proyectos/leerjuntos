@@ -6,7 +6,7 @@ Remove-Item -Recurse -Force .venv           #borra el entorno virtual -> Solo ha
 \-----------Pasos Obligatorios para hacer correr el programa----------------------------
 
 python -m venv .venv                        #crear el entorno virtual. No se olviden de hacer esto
-.venv\\Scripts\\activate                      #activa el entorno virtual. No se olviden de activarlo
+.venv\Scripts\activate                      #activa el entorno virtual. No se olviden de activarlo
 pip install -r requirements.txt             #instala los requerimientos
 
 flet run main.py --web                      #comando para abrir en la web
