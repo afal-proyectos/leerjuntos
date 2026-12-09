@@ -1,9 +1,18 @@
 .env
-
-
-
 __pycache__/
 .venv
 venv/
 *.pyc
 .vscode
+
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# SQLite files
+app/data/sqlite/
+*.db
+*.db-wal
+*.db-shm
+
