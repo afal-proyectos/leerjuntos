@@ -12,7 +12,8 @@ class RepositorioUsuarios(ABC):
     def guardar_usuario(self, usuario: Usuario) -> bool:
         """Crea el usuario o actualiza el existente (mismo id_usuario).
 
-        Devuelve: True si se persistió.
+        Devuelve: True si se persistió; False si otro usuario ya tiene
+        ese apodo (sin distinguir mayúsculas).
         """
 
     @abstractmethod

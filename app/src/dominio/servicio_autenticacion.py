@@ -1,14 +1,13 @@
-from persistencia.repositorio import IRepositorioDatos
-
 from dominio.models_usuario import Usuario
+from dominio.puertos.repositorio_usuarios import RepositorioUsuarios
 from dominio.seguridad import encriptar_contrasena
 
 
 class ServicioAutenticacion:
     """Gestiona el registro e inicio de sesión con validaciones sencillas."""
 
-    def __init__(self, repositorio: IRepositorioDatos):
-        self.repo = repositorio
+    def __init__(self, repo_usuarios: RepositorioUsuarios):
+        self.repo_usuario = repo_usuarios
 
     def registrar_usuario(
         self, email: str, apodo: str, contrasena: str
@@ -27,7 +26,7 @@ class ServicioAutenticacion:
             return False, "El formato de correo electrónico no es válido.", None
 
         # 4. Verificar si el alias ya existe
-        if self.repo.obtener_usuario_por_apodo(apodo):
+        if self.repo_usuario.obtener_usuario_por_apodo(apodo):
             return False, f"El alias '{apodo}' ya está registrado. Elige otro.", None
 
         # 5. Hashear contraseña y crear entidad
@@ -35,7 +34,7 @@ class ServicioAutenticacion:
         nuevo_usuario = Usuario(email=email, apodo=apodo, clave_hash=clave_hash)
 
         # 6. Persistir
-        self.repo.guardar_usuario(nuevo_usuario)
+        self.repo_usuario.guardar_usuario(nuevo_usuario)
         return True, "¡Registro exitoso!", nuevo_usuario
 
     def iniciar_sesion(
@@ -45,7 +44,7 @@ class ServicioAutenticacion:
         if len(apodo) > 8:
             return False, "El alias no puede superar los 8 caracteres.", None
 
-        usuario = self.repo.obtener_usuario_por_apodo(apodo)
+        usuario = self.repo_usuario.obtener_usuario_por_apodo(apodo)
         if not usuario:
             return False, "Alias o contraseña incorrectos.", None
 

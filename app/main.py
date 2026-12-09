@@ -49,9 +49,11 @@ def main():
         )
 
     # 4. Instanciar Controlador de la Capa de Dominio
-    gestor_grupo = GestorGrupos(repositorio=repo_hibrido)
-    controlador = ControladorLectura(repositorio=repo_hibrido)
-    servicio_auth = ServicioAutenticacion(repositorio=repo_hibrido)
+    gestor_grupo = GestorGrupos(repo_grupos=repo_hibrido, repo_mensajes=repo_hibrido)
+    controlador = ControladorLectura(
+        repo_libros=repo_hibrido, repo_sesiones=repo_hibrido
+    )
+    servicio_auth = ServicioAutenticacion(repo_usuarios=repo_hibrido)
 
     # 5. arrancar con app Flet
     def startup(page: ft.Page):
@@ -61,6 +63,7 @@ def main():
             controlador=controlador,
             servicio_auth=servicio_auth,
             gestor_grupos=gestor_grupo,
+            repo_usuarios=repo_hibrido,
         )
         app_flet.main(page)
 

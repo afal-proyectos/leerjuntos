@@ -21,7 +21,6 @@ from presentacion.ui_comun import (
     AZULHARRY,
     BLANCO,
     GRIS_BARRA,
-    NARANJOHARRY,
     encabezado,
     fmt_minutos,
     tarjeta,
@@ -233,7 +232,7 @@ def contenido_estadistica_libro(
 ) -> ft.Control:
     sesiones = [
         s
-        for s in ui.repo.obtener_sesiones(libro.id_libro)
+        for s in ui.repo_sesiones.obtener_sesiones(libro.id_libro)
         if s.estado in (EstadoSesion.FINALIZADA, EstadoSesion.GUARDADA)
         and s.pagina_fin is not None
     ]
@@ -341,7 +340,7 @@ def contenido_estadistica_usuario(
     libros = ui.controlador.obtener_biblioteca(usuario_id)
     todas = []
     for libro in libros:
-        todas.extend(ui.repo.obtener_sesiones(libro.id_libro))
+        todas.extend(ui.repo_sesiones.obtener_sesiones(libro.id_libro))
 
     ahora = datetime.now(UTC)
     acum = ServicioMetricasPersonal.calcular_acumulado_anual(todas, libros, ahora.year)

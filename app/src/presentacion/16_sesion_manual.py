@@ -1,7 +1,7 @@
 """Diálogo 16 - Agregar una sesión de lectura sin cronómetro."""
 
 import flet as ft
-from dominio.servisio_sesion_manual import ServicioSesionManual
+from dominio.servicio_sesion_manual import ServicioSesionManual
 
 from presentacion.ui_comun import AZULHARRY, BLANCO, NARANJOHARRY, ROJO, boton, texto
 
@@ -19,7 +19,7 @@ def _leer_entero(campo: ft.TextField, defecto: int | None = None) -> int | None:
 
 def crear_dialogo(ui) -> ft.AlertDialog:
     libro = ui.libro_activo
-    servicio = ServicioSesionManual(ui.repo)
+    servicio = ServicioSesionManual(ui.repo_sesiones)
 
     pag_ini = ft.TextField(
         label="Página inicial",

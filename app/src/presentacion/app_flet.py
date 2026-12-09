@@ -7,12 +7,12 @@ Responsabilidades:
 
 import importlib
 import threading
-import time
 from datetime import UTC, datetime
 
 import flet as ft
 from dominio.controlador_lectura import ControladorLectura
 from dominio.models_sesion import EstadoSesion
+from dominio.puertos.repositorio_usuarios import RepositorioUsuarios
 from dominio.servicio_gestor_grupo import GestorGrupos
 
 from presentacion.ui_comun import AZULHARRY, NARANJOHARRY, VERDEHARRY, boton
@@ -29,13 +29,14 @@ class ControladorUI:
         controlador: ControladorLectura,
         servicio_auth,
         gestor_grupos: GestorGrupos,
+        repo_usuarios: RepositorioUsuarios,
     ):
 
         self.controlador = controlador
-        self.repo = controlador.repo
+        self.repo_sesiones = controlador.repo_sesiones
         self.servicio_auth = servicio_auth
         self.gestor_grupos = gestor_grupos  # GestorGrupos (dominio); None = sin grupos
-
+        self.repo_usuarios = repo_usuarios
         # Estado
         self.usuario: dict | None = None
         self.libro_activo = None
@@ -185,7 +186,7 @@ class ControladorUI:
         minimo = datetime.min.replace(tzinfo=UTC)
         resumen = []
         for libro in self.controlador.obtener_biblioteca(usuario_id):
-            sesiones = self.repo.obtener_sesiones(libro.id_libro)
+            sesiones = self.repo_sesiones.obtener_sesiones(libro.id_libro)
             marcas = [s.fin_utc or s.inicio_utc for s in sesiones]
             marcas = [m for m in marcas if m]
             pagina_actual = max(
@@ -218,7 +219,7 @@ class ControladorUI:
     def pagina_sugerida(self) -> int:
         if not self.libro_activo:
             return 0
-        sesiones = self.repo.obtener_sesiones(self.libro_activo.id_libro)
+        sesiones = self.repo_sesiones.obtener_sesiones(self.libro_activo.id_libro)
         return max(
             (s.pagina_fin for s in sesiones if s.pagina_fin is not None), default=0
         )
@@ -227,12 +228,12 @@ class ControladorUI:
     def apodo_de(self, id_usuario: str) -> str:
         if self.usuario and id_usuario == self.usuario["id_usuario"]:
             return self.usuario["apodo"]
-        usuario = self.repo.obtener_usuario_por_id(id_usuario)
+        usuario = self.repo_usuarios.obtener_usuario_por_id(id_usuario)
         return usuario.apodo if usuario else id_usuario[:8]
 
     def miembros_grupo(self, grupo) -> list[dict]:
         """Miembros del grupo como [{'id_usuario', 'apodo'}], ordenados por apodo."""
-        ids = self.gestor_grupos.repo.obtener_miembros_grupo(grupo.id_grupo)
+        ids = self.gestor_grupos.repo_grupos.obtener_miembros_grupo(grupo.id_grupo)
         miembros = [{"id_usuario": i, "apodo": self.apodo_de(i)} for i in ids]
         return sorted(miembros, key=lambda m: m["apodo"].lower())
 

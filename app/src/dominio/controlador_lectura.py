@@ -1,9 +1,8 @@
-# from servicio_metricaspersonal import ServicioMetricasPersonal
-from persistencia.repositorio import IRepositorioDatos
-
 from dominio.calcular_proyecciones import CalculadorProyecciones
 from dominio.models_libro import Libro
 from dominio.models_sesion import EstadoSesion, SesionLectura
+from dominio.puertos.repositorio_libros import RepositorioLibros
+from dominio.puertos.repositorio_sesiones import RepositorioSesiones
 from dominio.servicio_metricaslibro import ServicioMetricasLibro
 
 
@@ -13,8 +12,11 @@ class ControladorLectura:
     Coordina la interacción entre la UI, los modelos, los servicios de cálculo y el repositorio.
     """
 
-    def __init__(self, repositorio: IRepositorioDatos):
-        self.repo = repositorio
+    def __init__(
+        self, repo_libros: RepositorioLibros, repo_sesiones: RepositorioSesiones
+    ):
+        self.repo_libros = repo_libros
+        self.repo_sesiones = repo_sesiones
 
     def registrar_libro(
         self,
@@ -31,11 +33,11 @@ class ControladorLectura:
             genero=genero,
             total_paginas=total_paginas,
         )
-        self.repo.guardar_libro(libro)
+        self.repo_libros.guardar_libro(libro)
         return libro
 
     def obtener_biblioteca(self, usuario_id: str) -> list[Libro]:
-        return self.repo.obtener_libros(usuario_id)
+        return self.repo_libros.obtener_libros(usuario_id)
 
     def iniciar_sesion_lectura(
         self, libro_id: str, usuario_id: str, pagina_inicio: int
@@ -51,7 +53,7 @@ class ControladorLectura:
     def finalizar_y_guardar_sesion(
         self, sesion: SesionLectura, pagina_fin: int
     ) -> dict[str, object]:
-        libro = self.repo.obtener_libro_por_id(sesion.libro_id)
+        libro = self.repo_libros.obtener_libro_por_id(sesion.libro_id)
         if not libro:
             raise ValueError(f"Libro con ID {sesion.libro_id} no encontrado.")
 
@@ -63,10 +65,10 @@ class ControladorLectura:
 
         # Transición a GUARDADA y persistencia
         sesion.estado = EstadoSesion.GUARDADA
-        self.repo.registrar_sesion(sesion)
+        self.repo_sesiones.registrar_sesion(sesion)
 
         # Proyección de finalización actualizada
-        sesiones_historia = self.repo.obtener_sesiones(libro.id_libro)
+        sesiones_historia = self.repo_sesiones.obtener_sesiones(libro.id_libro)
         proyeccion = CalculadorProyecciones.estimar_tiempo_restante(
             libro, sesiones_historia, pagina_fin
         )

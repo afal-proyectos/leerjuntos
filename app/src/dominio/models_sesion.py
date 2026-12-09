@@ -25,13 +25,13 @@ class SesionLectura:
         self.libro_id = libro_id
         self.usuario_id = usuario_id
         self.pagina_inicio = pagina_inicio
-        self.pagina_fin: str | None = None
+        self.pagina_fin: int | None = None
 
-        self.inicio_utc: str | None = None
-        self.fin_utc: str | None = None
+        self.inicio_utc: datetime | None = None
+        self.fin_utc: datetime | None = None
         self.minutos_pausa: float = 0.0
         # Recordatorio: agregar al diagrama
-        self._inicio_pausa_temp: str | None = None
+        self._inicio_pausa_temp: datetime | None = None
         self.estado: EstadoSesion = EstadoSesion.INACTIVA
 
     def iniciar(self) -> None:

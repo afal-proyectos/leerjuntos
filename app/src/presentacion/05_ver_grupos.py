@@ -28,7 +28,7 @@ def construir(ui) -> ft.Control:
         )
 
     yo = ui.usuario["id_usuario"]
-    grupos = ui.gestor_grupos.repo.obtener_grupos_usuario(yo)
+    grupos = ui.gestor_grupos.repo_grupos.obtener_grupos_usuario(yo)
 
     filas = [
         encabezado("Mis grupos", volver),

@@ -1,16 +1,15 @@
 from datetime import UTC, datetime, timedelta
 
-from persistencia.repositorio import IRepositorioDatos
-
 from dominio.models_libro import Libro
 from dominio.models_sesion import EstadoSesion, SesionLectura
+from dominio.puertos.repositorio_sesiones import RepositorioSesiones
 
 
 class ServicioSesionManual:
     """Registra sesiones de lectura ingresadas a mano (sin cronómetro)."""
 
-    def __init__(self, repositorio: IRepositorioDatos):
-        self.repo = repositorio
+    def __init__(self, repo_sesiones: RepositorioSesiones):
+        self.repo_sesiones = repo_sesiones
 
     def agregar_sesion(
         self,
@@ -51,7 +50,7 @@ class ServicioSesionManual:
         sesion.minutos_pausa = 0.0
         sesion.estado = EstadoSesion.GUARDADA
 
-        if not self.repo.registrar_sesion(sesion):
+        if not self.repo_sesiones.registrar_sesion(sesion):
             return False, "No se pudo guardar la sesión.", None
 
         paginas = sesion.calcular_paginas_leidas()
