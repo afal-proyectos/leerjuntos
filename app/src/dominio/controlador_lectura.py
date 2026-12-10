@@ -78,3 +78,9 @@ class ControladorLectura:
             "metricas_sesion": metricas,
             "proyeccion": proyeccion,
         }
+
+    def editar_libro(self, libro: Libro) -> bool:
+        return self.repo_libros.editar_libro(libro)
+
+    def borrar_libro(self, id_libro: str) -> bool:
+        return self.repo_libros.borrar_libro(id_libro)

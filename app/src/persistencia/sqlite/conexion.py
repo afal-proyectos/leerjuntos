@@ -16,6 +16,19 @@ def obtener_conexion(db_path: str) -> sqlite3.Connection:
     return conn
 
 
+@contextmanager
+def transaccion(db_path: str) -> Iterator[sqlite3.Connection]:
+    """Abre una conexión; confirma los cambios al salir sin error, los revierte si hay
+    una excepción y siempre la cierra. Una conexión por operación: así no se comparte
+    entre los hilos de la interfaz."""
+    conn = obtener_conexion(db_path)
+    try:
+        with conn:
+            yield conn
+    finally:
+        conn.close()
+
+
 def _listar_migraciones(carpeta: str) -> list[tuple[int, str]]:
     """Devuelve [(numero, ruta)] ordenado por número. Falla si la carpeta no existe."""
     if not os.path.isdir(carpeta):
