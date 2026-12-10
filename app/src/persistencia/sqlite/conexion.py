@@ -1,64 +1,51 @@
 import os
+import re
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
+
+CARPETA_MIGRACIONES = os.path.join(os.path.dirname(__file__), "migraciones")
+_PATRON_MIGRACION = re.compile(r"^(\d+)_.*\.sql$")
 
 
 def obtener_conexion(db_path: str) -> sqlite3.Connection:
-    """
-    Crea la carpeta contenedora si no existe, abre la conexión a SQLite,
-    activa las claves foráneas y devuelve la conexión.
-    """
+    """Crea la carpeta contenedora si no existe, abre la conexión y activa las claves foráneas."""
     os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
     conn = sqlite3.connect(db_path)
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
 
 
-def aplicar_migraciones(db_path: str, carpeta_migraciones: str = None) -> None:
-    """
-    Aplica las migraciones SQL numeradas de forma idempotente usando PRAGMA user_version.
-    """
-    if carpeta_migraciones is None:
-        carpeta_migraciones = os.path.join(os.path.dirname(__file__), "migraciones")
+def _listar_migraciones(carpeta: str) -> list[tuple[int, str]]:
+    """Devuelve [(numero, ruta)] ordenado por número. Falla si la carpeta no existe."""
+    if not os.path.isdir(carpeta):
+        raise FileNotFoundError(f"No existe la carpeta de migraciones: {carpeta}")
+    encontradas = []
+    for nombre in os.listdir(carpeta):
+        coincide = _PATRON_MIGRACION.match(nombre)
+        if coincide:
+            encontradas.append((int(coincide.group(1)), os.path.join(carpeta, nombre)))
+    return sorted(encontradas)
 
+
+def aplicar_migraciones(db_path: str, carpeta_migraciones: str | None = None) -> None:
+    """Aplica las migraciones pendientes; cada una es atómica (todo o nada)."""
+    migraciones = _listar_migraciones(carpeta_migraciones or CARPETA_MIGRACIONES)
     conn = obtener_conexion(db_path)
-    cursor = conn.cursor()
-
     try:
-        # Obtener versión actual del esquema
-        cursor.execute("PRAGMA user_version;")
-        version_actual = cursor.fetchone()[0]
-
-        # Asegurar que el directorio de migraciones existe
-        if not os.path.exists(carpeta_migraciones):
-            os.makedirs(carpeta_migraciones, exist_ok=True)
-            return
-
-        # Listar archivos de migración .sql ordenados alfabéticamente
-        archivos = sorted(
-            [f for f in os.listdir(carpeta_migraciones) if f.endswith(".sql")]
-        )
-
-        for archivo in archivos:
-            # Extraer número de versión del nombre del archivo, ej: "001_inicial.sql" -> 1
-            try:
-                num_version = int(archivo.split("_")[0])
-            except ValueError:
+        version_actual = conn.execute("PRAGMA user_version;").fetchone()[0]
+        for numero, ruta in migraciones:
+            if numero <= version_actual:
                 continue
-
-            if num_version > version_actual:
-                ruta_sql = os.path.join(carpeta_migraciones, archivo)
-                with open(ruta_sql, "r", encoding="utf-8") as f:
-                    script_sql = f.read()
-
-                conn.executescript(script_sql)
-                # SQLite PRAGMA user_version does not support parameter binding '?',
-                # pero al ser un entero validado con int() y sin interpolar cadenas externas,
-                # usamos asignación directa segura de tipo int.
-                conn.execute(f"PRAGMA user_version = {int(num_version)};")
-                conn.commit()
-
-    except Exception as e:
-        conn.rollback()
-        raise e
+            with open(ruta, encoding="utf-8") as f:
+                script = f.read()
+            try:
+                # PRAGMA no admite parámetros '?': 'numero' viene de int(), no de texto libre.
+                conn.executescript(
+                    f"BEGIN;\n{script}\nPRAGMA user_version = {int(numero)};\nCOMMIT;"
+                )
+            except Exception:
+                conn.rollback()
+                raise
     finally:
         conn.close()

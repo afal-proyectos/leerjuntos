@@ -56,3 +56,49 @@ def test_velocidad_ppm():
     velocidad = sesion.calcular_velocidad_ppm()
     # 19 / 10 = 1.9 PPM
     assert velocidad == 1.9
+
+
+def nueva_sesion(pagina_inicio: int = 10) -> SesionLectura:
+    return SesionLectura(
+        libro_id="lib-1", usuario_id="usr-1", pagina_inicio=pagina_inicio
+    )
+
+
+def test_detener_rechaza_pagina_final_menor_a_la_inicial():
+    sesion = nueva_sesion(pagina_inicio=10)
+    sesion.iniciar()
+    with pytest.raises(ValueError):
+        sesion.detener(5)
+
+
+def test_transiciones_iniciar_pausar_reanudar_detener():
+    sesion = nueva_sesion()
+    assert sesion.estado == EstadoSesion.INACTIVA
+
+    sesion.iniciar()
+    assert sesion.estado == EstadoSesion.LEYENDO
+
+    sesion.pausar()
+    assert sesion.estado == EstadoSesion.PAUSADA
+
+    sesion.reanudar()
+    assert sesion.estado == EstadoSesion.LEYENDO
+
+    sesion.detener(20)
+    assert sesion.estado == EstadoSesion.FINALIZADA
+    assert sesion.pagina_fin == 20
+    assert sesion.fin_utc is not None
+
+
+def test_detener_en_pausa_cierra_la_pausa():
+    sesion = nueva_sesion()
+    sesion.iniciar()
+    sesion.pausar()
+    # Simulamos que la pausa empezó hace 5 minutos
+    sesion._inicio_pausa_temp = datetime.now(UTC) - timedelta(minutes=5)
+
+    sesion.detener(20)
+
+    assert sesion.estado == EstadoSesion.FINALIZADA
+    assert sesion._inicio_pausa_temp is None
+    assert sesion.minutos_pausa == pytest.approx(5.0, abs=0.1)

@@ -2,6 +2,10 @@
 -- ESQUEMA DE BASE DE DATOS PARA Time Tuner (SUPABASE / POSTGRESQL)
 -- ========================================================
 
+-- Esquema SQLite local, versión 1. Fuente de verdad: persistencia/sqlite/migraciones/001_esquema_inicial.sql
+-- Este archivo es solo documentación; si cambia una migración, actualízalo.
+
+
 -- 1. Habilitar extensión para generación de UUIDs
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
@@ -10,6 +14,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     id_usuario UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     email VARCHAR(255) NOT NULL,
     apodo VARCHAR(100) NOT NULL,
+    apodo_clave VARCHAR(100) NOT NULL,
     rol VARCHAR(50) DEFAULT 'Lector',
     fecha_registro TIMESTAMPTZ DEFAULT NOW()
 );

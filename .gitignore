@@ -16,3 +16,4 @@ app/data/sqlite/
 *.db-wal
 *.db-shm
 
+.flet

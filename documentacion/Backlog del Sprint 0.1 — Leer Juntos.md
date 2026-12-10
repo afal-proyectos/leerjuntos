@@ -126,21 +126,27 @@ Criterios de aceptación:
 - [ok ] El archivo `.db` está en `.gitignore` (junto con `-wal` y `-shm`).
 - [ok ] Cambiar la ruta solo exige modificar la línea de `main.py` (se comprueba apuntando a una ruta temporal).
 
+--------
+Hallazgos de HU-0.4:
+
+CalculadorProyecciones: con velocidad cero usa un valor inventado de 0.5 págs/min y entrega una estimación que parece real.
+estimar_tiempo_restante toma sesiones[0].pagina_inicio sin ordenar ni filtrar por estado.
+--------
 ### HU-0.6 · Esquema inicial de libros, sesiones y usuarios
 
 **Como** desarrollador, **deseo** definir las tablas iniciales con las columnas de sincronización ya incluidas **para** no migrar datos cuando llegue la sincronización con Supabase en la fase 2.
 
 Criterios de aceptación:
 
-- [ ] Existen las tablas `usuarios`, `libros` y `sesiones_lectura` en la migración 001.
-- [ ] Los identificadores son UUID generados por el cliente, guardados como `TEXT` (clave primaria).
-- [ ] Cada tabla tiene `updated_at` y `deleted_at` (nulo mientras el registro esté activo).
-- [ ] `libros.usuario_id` y `sesiones_lectura.libro_id` / `usuario_id` son claves foráneas.
-- [ ] Las fechas se guardan en UTC en formato ISO 8601.
-- [ ] `usuarios.apodo` es único sin distinguir mayúsculas.
-- [ ] `sesiones_lectura` guarda página inicial, página final, inicio, fin, minutos de pausa y estado.
-- [ ] Hay índices por `usuario_id` en libros y por `libro_id` y `usuario_id` en sesiones.
-- [ ] El esquema queda reflejado en `dataEsquema/esquemaSQL.sql` (hoy vacío).
+- [ok ] Existen las tablas `usuarios`, `libros` y `sesiones_lectura` en la migración 001.
+- [ok ] Los identificadores son UUID generados por el cliente, guardados como `TEXT` (clave primaria).
+- [ok ] Cada tabla tiene `updated_at` y `deleted_at` (nulo mientras el registro esté activo).
+- [ok ] `libros.usuario_id` y `sesiones_lectura.libro_id` / `usuario_id` son claves foráneas.
+- [ok ] Las fechas se guardan en UTC en formato ISO 8601.
+- [ok ] `usuarios.apodo` es único sin distinguir mayúsculas.
+- [ok ] `sesiones_lectura` guarda página inicial, página final, inicio, fin, minutos de pausa y estado.
+- [ok ] Hay índices por `usuario_id` en libros y por `libro_id` y `usuario_id` en sesiones.
+- [ok ] El esquema queda reflejado en `dataEsquema/esquemaSQL.sql` (hoy vacío).
 
 ### HU-0.7 · Adaptador SQLite de libros
 

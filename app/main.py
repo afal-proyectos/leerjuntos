@@ -16,6 +16,7 @@ from persistencia.repo_hibirido import RepositorioHibrido
 from persistencia.repo_json import RepositorioJSON
 from persistencia.repo_supabase import RepositorioSupabase
 from presentacion.app_flet import ControladorUI
+from persistencia.sqlite.conexion import aplicar_migraciones
 
 
 def main():
@@ -24,7 +25,7 @@ def main():
     repo_local = RepositorioJSON(ruta_base=os.path.join(BASE, "data"))
 
     # 1.5 Inicializar base de datos SQLite y aplicar migraciones
-    from persistencia.sqlite.conexion import aplicar_migraciones
+
     db_path = os.path.join(BASE, "data", "sqlite", "leerjuntos.db")
     aplicar_migraciones(db_path)
     print(f"🗄️ Base de datos SQLite inicializada en: {db_path}")
