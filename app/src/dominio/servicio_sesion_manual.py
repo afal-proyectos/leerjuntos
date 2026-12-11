@@ -2,23 +2,27 @@ from datetime import UTC, datetime, timedelta
 
 from dominio.models_libro import Libro
 from dominio.models_sesion import EstadoSesion, SesionLectura
+from dominio.puertos.repositorio_libros import RepositorioLibros
 from dominio.puertos.repositorio_sesiones import RepositorioSesiones
 
 
 class ServicioSesionManual:
     """Registra sesiones de lectura ingresadas a mano (sin cronómetro)."""
 
-    def __init__(self, repo_sesiones: RepositorioSesiones):
+    def __init__(
+        self, repo_sesiones: RepositorioSesiones, repo_libros: RepositorioLibros
+    ):
         self.repo_sesiones = repo_sesiones
+        self.repo_libros = repo_libros
 
     def agregar_sesion(
-        self,
-        libro: Libro,
-        usuario_id: str,
-        pagina_inicio: int,
-        pagina_fin: int,
-        minutos: int,
-    ) -> tuple[bool, str, SesionLectura | None]:
+        self, libro: Libro, usuario_id, pagina_inicio, pagina_fin, minutos
+    ):
+        # --- El libro debe seguir en la biblioteca (no borrado) ---
+        libro_actual = self.repo_libros.obtener_libro_por_id(libro.id_libro)
+        if libro_actual is None:
+            return False, "El libro ya no está en tu biblioteca.", None
+        libro = libro_actual  # usa el total de páginas vigente
         # --- Validaciones ---
         if pagina_inicio < 0 or pagina_inicio > libro.total_paginas:
             return (

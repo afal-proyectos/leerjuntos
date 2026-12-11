@@ -39,6 +39,10 @@ class ControladorLectura:
     def obtener_biblioteca(self, usuario_id: str) -> list[Libro]:
         return self.repo_libros.obtener_libros(usuario_id)
 
+    def descartar_sesion(self, id_sesion: str) -> bool:
+        """Descarta (borrado lógico) una sesión registrada por error."""
+        return self.repo_sesiones.borrar_sesion(id_sesion)
+
     def iniciar_sesion_lectura(
         self, libro_id: str, usuario_id: str, pagina_inicio: int
     ) -> SesionLectura:
@@ -55,7 +59,7 @@ class ControladorLectura:
     ) -> dict[str, object]:
         libro = self.repo_libros.obtener_libro_por_id(sesion.libro_id)
         if not libro:
-            raise ValueError(f"Libro con ID {sesion.libro_id} no encontrado.")
+            raise ValueError("El libro de esta sesión ya no está en tu biblioteca.")
 
         # Transición de estado en la entidad
         sesion.detener(pagina_fin)
@@ -80,6 +84,17 @@ class ControladorLectura:
         }
 
     def editar_libro(self, libro: Libro) -> bool:
+        """Edita el libro. Rechaza (ValueError) un total de páginas menor a la página
+        más avanzada ya leída. Devuelve False si el libro no existe o está borrado."""
+        sesiones = self.repo_sesiones.obtener_sesiones(libro.id_libro)
+        mas_avanzada = max(
+            (s.pagina_fin for s in sesiones if s.pagina_fin is not None), default=0
+        )
+        if libro.total_paginas < mas_avanzada:
+            raise ValueError(
+                f"El total de páginas no puede ser menor a la página más "
+                f"avanzada ya leída ({mas_avanzada})."
+            )
         return self.repo_libros.editar_libro(libro)
 
     def borrar_libro(self, id_libro: str) -> bool:

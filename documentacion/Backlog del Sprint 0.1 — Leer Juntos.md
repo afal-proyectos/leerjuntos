@@ -154,14 +154,14 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] `persistencia/sqlite/libros.py` implementa todo el puerto de libros.
-- [ ] Guardar un libro nuevo y consultarlo por id devuelve los mismos datos.
-- [ ] Guardar un libro existente lo actualiza y modifica `updated_at`.
-- [ ] Editar cambia título, autor, género, total de páginas y portada sin perder sus sesiones.
-- [ ] Borrar marca `deleted_at` y el libro deja de aparecer en la biblioteca y en las consultas por id.
-- [ ] Obtener libros devuelve solo los del usuario pedido y solo los no borrados.
-- [ ] El mapeo de fila a entidad `Libro` está en una única función del módulo.
-- [ ] Los casos de uso `editar_libro` y `borrar_libro` existen en `ControladorLectura` y usan el puerto.
+- [ok ] `persistencia/sqlite/libros.py` implementa todo el puerto de libros.
+- [ok ] Guardar un libro nuevo y consultarlo por id devuelve los mismos datos.
+- [ok ] Guardar un libro existente lo actualiza y modifica `updated_at`.
+- [ok ] Editar cambia título, autor, género, total de páginas y portada sin perder sus sesiones.
+- [ok ] Borrar marca `deleted_at` y el libro deja de aparecer en la biblioteca y en las consultas por id.
+- [ok ] Obtener libros devuelve solo los del usuario pedido y solo los no borrados.
+- [ok ] El mapeo de fila a entidad `Libro` está en una única función del módulo.
+- [ok ] Los casos de uso `editar_libro` y `borrar_libro` existen en `ControladorLectura` y usan el puerto.
 
 ### HU-0.8 · Adaptador SQLite de sesiones
 
@@ -169,14 +169,20 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] `persistencia/sqlite/sesiones.py` implementa todo el puerto de sesiones.
-- [ ] Registrar una sesión y recuperarla por libro conserva página inicial y final, fechas en UTC, minutos de pausa y estado.
-- [ ] Obtener sesiones por usuario devuelve las de todos sus libros (sin recorrer libro por libro).
-- [ ] Borrar una sesión marca `deleted_at` y deja de contar en biblioteca, estadísticas y proyecciones.
-- [ ] No existe operación de editar una sesión (decisión de la sección 9 del brief).
-- [ ] Las sesiones recuperadas devuelven `datetime` con zona UTC, no texto.
-- [ ] Existe el caso de uso `descartar_sesion` en el dominio.
+- [ok ] `persistencia/sqlite/sesiones.py` implementa todo el puerto de sesiones.
+- [ok ] Registrar una sesión y recuperarla por libro conserva página inicial y final, fechas en UTC, minutos de pausa y estado.
+- [ok ] Obtener sesiones por usuario devuelve las de todos sus libros (sin recorrer libro por libro).
+- [ok ] Borrar una sesión marca `deleted_at` y deja de contar en biblioteca, estadísticas y proyecciones.
+- [ok ] No existe operación de editar una sesión (decisión de la sección 9 del brief).
+- [ok ] Las sesiones recuperadas devuelven `datetime` con zona UTC, no texto.
+- [ok ] Existe el caso de uso `descartar_sesion` en el dominio.
 
+- Desisiones Tomadas -> Implementadas[ok]:
+  -No se puede editar las páginas totales de un libro a un  número menor a las páginas lidas.
+  -No se pueden guardar sesiones en un libro borrado.
+  -El usuario no puede obtener las sesiones de un libro que ha borrado
+  -El resto del grupo no puede seguir viendo las sesiones o información de un libro borrado de otro miembro del grupo
+  
 ### HU-0.9 · Adaptador SQLite de usuarios
 
 **Como** lector, **deseo** que mi cuenta quede guardada en el dispositivo **para** ingresar con mi apodo y contraseña aunque no haya internet.

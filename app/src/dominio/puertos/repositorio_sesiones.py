@@ -20,14 +20,14 @@ class RepositorioSesiones(ABC):
 
     @abstractmethod
     def obtener_sesiones(self, libro_id: str) -> list[SesionLectura]:
-        """Sesiones activas de un libro.
+        """Sesiones activas de un libro activo.
 
-        Devuelve: lista, vacía si no hay sesiones o el libro no existe.
+        Devuelve: lista, vacía si no hay sesiones o si el libro no existe o está borrado.
         """
 
     @abstractmethod
     def obtener_sesiones_por_usuario(self, usuario_id: str) -> list[SesionLectura]:
-        """Sesiones activas de todos los libros de un usuario.
+        """Sesiones activas de los libros activos de un usuario.
 
         Devuelve: lista, vacía si no hay sesiones.
         """

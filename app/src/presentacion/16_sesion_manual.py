@@ -19,7 +19,7 @@ def _leer_entero(campo: ft.TextField, defecto: int | None = None) -> int | None:
 
 def crear_dialogo(ui) -> ft.AlertDialog:
     libro = ui.libro_activo
-    servicio = ServicioSesionManual(ui.repo_sesiones)
+    servicio = ServicioSesionManual(ui.repo_sesiones, ui.controlador.repo_libros)
 
     pag_ini = ft.TextField(
         label="Página inicial",
