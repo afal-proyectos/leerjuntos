@@ -22,8 +22,10 @@ def test_registro_apodo_repetido():
     servicio = ServicioAutenticacion(repo_usuarios=repo)
 
     servicio.registrar_usuario("ana1@correo.com", "Carlos", "12345")
-    exito, msg, usuario = servicio.registrar_usuario("ana2@correo.com", "carlos", "54321")
-    
+    exito, msg, usuario = servicio.registrar_usuario(
+        "ana2@correo.com", "carlos", "54321"
+    )
+
     assert exito is False
     assert usuario is None
     assert "ya está registrado" in msg
@@ -69,3 +71,21 @@ def test_iniciar_sesion_exitoso_y_clave_incorrecta():
     assert exito is True
     assert usuario is not None
     assert usuario.apodo == "Lucas"
+
+
+class RepoQueRechazaApodos(RepositorioUsuariosMemoria):
+    """Simula una carrera: la búsqueda previa no ve al usuario, pero guardar lo rechaza."""
+
+    def obtener_usuario_por_apodo(self, apodo):
+        return None
+
+
+def test_registro_informa_cuando_el_repositorio_rechaza_el_apodo():
+    servicio = ServicioAutenticacion(repo_usuarios=RepoQueRechazaApodos())
+    servicio.registrar_usuario("a@correo.com", "Ana", "12345")
+
+    exito, mensaje, usuario = servicio.registrar_usuario("b@correo.com", "ANA", "12345")
+
+    assert exito is False
+    assert usuario is None
+    assert "ya está registrado" in mensaje

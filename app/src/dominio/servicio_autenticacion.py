@@ -33,8 +33,9 @@ class ServicioAutenticacion:
         clave_hash = encriptar_contrasena(contrasena)
         nuevo_usuario = Usuario(email=email, apodo=apodo, clave_hash=clave_hash)
 
-        # 6. Persistir
-        self.repo_usuario.guardar_usuario(nuevo_usuario)
+        # 6. Persistir (el repositorio rechaza un apodo repetido)
+        if not self.repo_usuario.guardar_usuario(nuevo_usuario):
+            return False, f"El alias '{apodo}' ya está registrado. Elige otro.", None
         return True, "¡Registro exitoso!", nuevo_usuario
 
     def iniciar_sesion(

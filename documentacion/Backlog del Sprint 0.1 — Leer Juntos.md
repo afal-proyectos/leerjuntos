@@ -189,11 +189,15 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] `persistencia/sqlite/usuarios.py` implementa todo el puerto de usuarios.
-- [ ] Guardar un usuario y buscarlo por apodo (sin distinguir mayúsculas) y por id devuelve los mismos datos.
-- [ ] La contraseña se guarda solo como hash, nunca en texto plano.
-- [ ] Intentar guardar un apodo repetido falla de forma controlada y el servicio de autenticación lo informa con su mensaje actual.
-- [ ] Buscar un usuario inexistente devuelve `None`, sin lanzar errores.
+- [ok ] `persistencia/sqlite/usuarios.py` implementa todo el puerto de usuarios.
+- [ok ] Guardar un usuario y buscarlo por apodo (sin distinguir mayúsculas) y por id devuelve los mismos datos.
+- [ok ] La contraseña se guarda solo como hash, nunca en texto plano.
+- [ok ] Intentar guardar un apodo repetido falla de forma controlada y el servicio de autenticación lo informa con su mensaje actual. El mismo Usuario puede cambiar su apodo ya que la verificación no incluye su propio ID ejemplo: Ana -> ANA
+- [ok ] Buscar un usuario inexistente devuelve `None`, sin lanzar errores.
+
+Advertencia Para recordar:
+ -El hash actual es SHA-256 sin sal, que es rápido de calcular y vulnerable si alguien obtiene la base. Para la fase 2 el brief ya plantea Supabase Auth; cuando llegue el momento conviene reemplazar este esquema en lugar de endurecerlo.
+
 
 ### HU-0.10 · Pruebas de los adaptadores SQLite
 

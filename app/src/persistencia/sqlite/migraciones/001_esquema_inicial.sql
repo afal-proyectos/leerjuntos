@@ -16,7 +16,9 @@ CREATE TABLE usuarios (
     deleted_at     TEXT
 );
 
--- Un apodo no puede repetirse, aunque cambien mayúsculas o acentos (ver apodo_clave).
+-- Un apodo no puede repetirse
+-- apodo normalizado por el dominio (calcular_apodo_clave)
+
 CREATE UNIQUE INDEX ux_usuarios_apodo_clave ON usuarios (apodo_clave);
 
 CREATE TABLE libros (

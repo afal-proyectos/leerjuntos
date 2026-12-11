@@ -1,5 +1,13 @@
+import unicodedata
 import uuid
 from datetime import UTC, datetime
+
+
+def calcular_apodo_clave(apodo: str) -> str:
+    """Forma canónica de un apodo para compararlo: sin espacios en los extremos,
+    sin diferencias de mayúsculas ni de composición Unicode ('é' = 'e' + tilde).
+    Dos apodos son el mismo si tienen la misma clave."""
+    return unicodedata.normalize("NFKC", apodo.strip()).casefold()
 
 
 class Usuario:
@@ -22,6 +30,10 @@ class Usuario:
         self.fecha_registro = (
             fecha_registro if fecha_registro else datetime.now(UTC).isoformat()
         )
+
+    @property
+    def apodo_clave(self) -> str:
+        return calcular_apodo_clave(self.apodo)
 
     def to_dict(self) -> dict:
         return {

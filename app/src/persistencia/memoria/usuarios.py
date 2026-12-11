@@ -1,7 +1,7 @@
 import copy
 from collections.abc import Iterable
 
-from dominio.models_usuario import Usuario
+from dominio.models_usuario import Usuario, calcular_apodo_clave
 from dominio.puertos.repositorio_usuarios import RepositorioUsuarios
 
 
@@ -14,9 +14,9 @@ class RepositorioUsuariosMemoria(RepositorioUsuarios):
             self.guardar_usuario(usuario)
 
     def _buscar_apodo(self, apodo: str) -> Usuario | None:
-        clave = apodo.casefold()
+        clave = calcular_apodo_clave(apodo)
         for usuario in self._usuarios.values():
-            if usuario.apodo.casefold() == clave:
+            if usuario.apodo_clave == clave:
                 return usuario
         return None
 
