@@ -2,9 +2,6 @@
 -- ESQUEMA DE BASE DE DATOS PARA LeerJuntos (SUPABASE / POSTGRESQL)
 -- ========================================================
 
--- Esquema SQLite local, versión 1. Fuente de verdad: persistencia/sqlite/migraciones/001_esquema_inicial.sql
--- Este archivo es solo documentación; si cambia una migración, actualízalo.
-
 
 -- 1. Habilitar extensión para generación de UUIDs
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";

@@ -1,19 +1,45 @@
+# --- Entorno y secretos ---
 .env
-__pycache__/
-.venv
-venv/
-*.pyc
-.vscode
+.env.*
+!.env.example
 
+# --- Entornos virtuales ---
+.venv/
+venv/
+env/
+
+# --- Caché y archivos compilados de Python ---
+**/__pycache__/
 *.py[cod]
 *$py.class
+*.so
+.Python
+
+# --- Herramientas de calidad y pruebas ---
 .pytest_cache/
 .ruff_cache/
+.coverage
+htmlcov/
 
-# SQLite files
+# --- Flet y empaquetado ---
+.flet/
+build/
+dist/
+*.egg-info/
+
+# --- Bases de datos locales (SQLite) ---
 app/data/sqlite/
+*.sqlite
+*.sqlite3
 *.db
 *.db-wal
 *.db-shm
 
-.flet
+# --- Editores y Sistema Operativo ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Logs y temporales ---
+*.log
