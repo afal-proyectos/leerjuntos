@@ -1,4 +1,4 @@
-"""Componentes y colores compartidos por todas las vistas de Time Tuner."""
+"""Componentes y colores compartidos por todas las vistas de LeerJuntos."""
 
 import flet as ft
 

@@ -57,7 +57,7 @@ class ControladorUI:
 
     def iniciar(self) -> None:
         page = self.page
-        page.title = "Time Turner"
+        page.title = "LeerJuntos"
         page.bgcolor = AZULHARRY
         page.padding = 0
         page.theme_mode = ft.ThemeMode.LIGHT

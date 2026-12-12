@@ -1,5 +1,5 @@
 -- ========================================================
--- ESQUEMA DE BASE DE DATOS PARA Time Tuner (SUPABASE / POSTGRESQL)
+-- ESQUEMA DE BASE DE DATOS PARA LeerJuntos (SUPABASE / POSTGRESQL)
 -- ========================================================
 
 -- Esquema SQLite local, versión 1. Fuente de verdad: persistencia/sqlite/migraciones/001_esquema_inicial.sql

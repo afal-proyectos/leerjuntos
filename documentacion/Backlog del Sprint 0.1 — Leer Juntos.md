@@ -221,14 +221,14 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] `main.py` es el único lugar que conoce las implementaciones concretas (SQLite y JSON).
-- [ ] Libros, sesiones y usuarios usan los adaptadores SQLite; grupos y mensajes siguen con el repositorio JSON actual.
-- [ ] La app arranca sin variables de Supabase y sin conexión a internet.
-- [ ] Crear cuenta, ingresar, registrar un libro, medir una sesión con cronómetro y agregar una sesión manual funcionan de principio a fin.
-- [ ] Las estadísticas del libro y del usuario muestran los datos recién guardados en SQLite.
-- [ ] Cerrar y volver a abrir la app conserva cuentas, libros y sesiones.
-- [ ] Se crea el archivo `app/data/sqlite/leerjuntos.db` en el primer arranque.
-- [ ] El repositorio híbrido y `repo_supabase.py` no se usan en la composición actual, pero se conservan sin modificar para la fase 2.
+- [ok ] `main.py` es el único lugar que conoce las implementaciones concretas (SQLite y JSON).
+- [ok ] Libros, sesiones y usuarios usan los adaptadores SQLite; grupos y mensajes siguen con el repositorio JSON actual.
+- [ok ] La app arranca sin variables de Supabase y sin conexión a internet.
+- [ok ] Crear cuenta, ingresar, registrar un libro, medir una sesión con cronómetro y agregar una sesión manual funcionan de principio a fin.
+- [ok ] Las estadísticas del libro y del usuario muestran los datos recién guardados en SQLite.
+- [ok ] Cerrar y volver a abrir la app conserva cuentas, libros y sesiones.
+- [ok ] Se crea el archivo `app/data/sqlite/leerjuntos.db` en el primer arranque.
+- [ok ] El repositorio híbrido y `repo_supabase.py` no se usan en la composición actual, pero se conservan sin modificar para la fase 2.
 
 ### HU-0.12 · Cierre del sprint
 

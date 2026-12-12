@@ -241,3 +241,4 @@ Este documento también existe para mantener enfocadas a las herramientas de IA 
 - Qué vigencias del código de grupo se ofrecerán (por ejemplo 15 minutos o 1 hora) y si el creador puede revocarlo antes de que venza.
 - Detalle de la interfaz de spoilers: cómo se pliegan las notas por delante del avance y dónde se configura la opción "ya lo leí".
 - Si se renombran el repositorio y la carpeta del proyecto de TimeTurner a Leer Juntos.
+    - El Cambio de Nombre ser realizará a lo largo del poryecto, al finalizar el ultimo Sprint (y antes de empaquetar la app, ya están todos los archivos y carpetas nombradas como LeerJuntos )

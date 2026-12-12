@@ -56,7 +56,7 @@ def crear_dialogo(ui, mensaje: str = "") -> ft.AlertDialog:
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[
                 ft.Text(
-                    "TIME TURNER",
+                    "LeerJuntos",
                     color=BLANCO,
                     text_align=ft.TextAlign.CENTER,
                     size=40,

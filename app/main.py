@@ -2,9 +2,7 @@ import os
 import sys
 
 import flet as ft
-from dotenv import load_dotenv
 
-load_dotenv()
 # Añadir directorio 'src' al path de Python
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(BASE, "src"))
@@ -12,65 +10,48 @@ sys.path.append(os.path.join(BASE, "src"))
 from dominio.controlador_lectura import ControladorLectura
 from dominio.servicio_autenticacion import ServicioAutenticacion
 from dominio.servicio_gestor_grupo import GestorGrupos
-from persistencia.repo_hibirido import RepositorioHibrido
 from persistencia.repo_json import RepositorioJSON
-from persistencia.repo_supabase import RepositorioSupabase
-from presentacion.app_flet import ControladorUI
 from persistencia.sqlite.conexion import aplicar_migraciones
+from persistencia.sqlite.libros import RepositorioLibrosSQLite
+from persistencia.sqlite.sesiones import RepositorioSesionesSQLite
+from persistencia.sqlite.usuarios import RepositorioUsuariosSQLite
+from presentacion.app_flet import ControladorUI
+
+# Rutas de datos (provisorias; la ruta definitiva en Windows se define al cerrar el proyecto)
+RUTA_SQLITE = os.path.join(BASE, "data", "sqlite", "leerjuntos.db")
+RUTA_JSON = os.path.join(BASE, "data")
 
 
 def main():
-    print("Iniciando TimeTurner Flet UI...")
-    # 1. Instanciar Repositorio JSON (crea data/libros.json y data/sesiones.json si no existen)
-    repo_local = RepositorioJSON(ruta_base=os.path.join(BASE, "data"))
+    print("Iniciando LeerJuntos Flet UI...")
 
-    # 1.5 Inicializar base de datos SQLite y aplicar migraciones
+    # 1. Base SQLite: se crea y se migra al arrancar (libros, sesiones y usuarios)
+    aplicar_migraciones(RUTA_SQLITE)
+    print(f"🗄️ Base de datos SQLite lista en: {RUTA_SQLITE}")
 
-    db_path = os.path.join(BASE, "data", "sqlite", "leerjuntos.db")
-    aplicar_migraciones(db_path)
-    print(f"🗄️ Base de datos SQLite inicializada en: {db_path}")
+    # 2. Adaptadores de persistencia
+    repo_libros = RepositorioLibrosSQLite(RUTA_SQLITE)
+    repo_sesiones = RepositorioSesionesSQLite(RUTA_SQLITE)
+    repo_usuarios = RepositorioUsuariosSQLite(RUTA_SQLITE)
+    # Grupos y mensajes siguen en JSON hasta las fases 3 y 4
+    repo_grupos = RepositorioJSON(ruta_base=RUTA_JSON)
 
-    # 2. Repositorio en la Nube
-    SUPABASE_URL = os.getenv("SUPABASE_URL", "")
-    SUPABASE_KEY = os.getenv("SUPABASE_KEY", "")
-
-    repo_nube = None
-    if SUPABASE_URL and SUPABASE_KEY:
-        try:
-            repo_nube = RepositorioSupabase(SUPABASE_URL, SUPABASE_KEY)
-            print("🟢 Conexión a Supabase configurada exitosamente.")
-        except Exception as e:
-            print(f"⚠️ No se pudo conectar a Supabase: {e}. Se operará en Modo Local.")
-
-    # 3. Instanciar Repositorio Híbrido (combina ambos)
-    repo_hibrido = RepositorioHibrido(repo_local=repo_local, repo_nube=repo_nube)
-
-    # 3.5 Intento automático de vaciar la cola de pendientes al iniciar
-    if repo_nube and repo_hibrido.pendientes_sync:
-        print(
-            f"🔄 Procesando {len(repo_hibrido.pendientes_sync)} elementos pendientes en cola_sync..."
-        )
-        resumen = repo_hibrido.sincronizar_pendientes()
-        print(
-            f"☁️ Sincronización completada: {resumen['exitosos']} subidos, {resumen['pendientes']} pendientes."
-        )
-
-    # 4. Instanciar Controlador de la Capa de Dominio
-    gestor_grupo = GestorGrupos(repo_grupos=repo_hibrido, repo_mensajes=repo_hibrido)
+    # 3. Servicios de dominio: cada uno recibe solo los puertos que necesita
     controlador = ControladorLectura(
-        repo_libros=repo_hibrido, repo_sesiones=repo_hibrido
+        repo_libros=repo_libros, repo_sesiones=repo_sesiones
     )
-    servicio_auth = ServicioAutenticacion(repo_usuarios=repo_hibrido)
+    servicio_auth = ServicioAutenticacion(repo_usuarios=repo_usuarios)
+    gestor_grupos = GestorGrupos(repo_grupos=repo_grupos, repo_mensajes=repo_grupos)
 
-    # 5. arrancar con app Flet
+    # 4. Arrancar la app Flet
     def startup(page: ft.Page):
-        page.title = "Time Turner"
+        page.title = "LeerJuntos"
 
         app_flet = ControladorUI(
             controlador=controlador,
             servicio_auth=servicio_auth,
-            gestor_grupos=gestor_grupo,
-            repo_usuarios=repo_hibrido,
+            gestor_grupos=gestor_grupos,
+            repo_usuarios=repo_usuarios,
         )
         app_flet.main(page)
 
