@@ -36,7 +36,12 @@ class RepositorioLibrosMemoria(RepositorioLibros):
     def editar_libro(self, libro: Libro) -> bool:
         if not self._activo(libro.id_libro):
             return False
-        self._libros[libro.id_libro] = copy.deepcopy(libro)
+        actual = self._libros[libro.id_libro]  # el dueño no cambia al editar
+        actual.titulo = libro.titulo
+        actual.autor = libro.autor
+        actual.genero = libro.genero
+        actual.total_paginas = libro.total_paginas
+        actual.portada_url = libro.portada_url
         return True
 
     def borrar_libro(self, id_libro: str) -> bool:

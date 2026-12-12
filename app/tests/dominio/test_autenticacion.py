@@ -1,5 +1,4 @@
 import pytest
-
 from dominio.servicio_autenticacion import ServicioAutenticacion
 from persistencia.memoria.usuarios import RepositorioUsuariosMemoria
 

@@ -207,13 +207,13 @@ Advertencia Para recordar:
 
 Criterios de aceptación:
 
-- [ ] Existe `tests/persistencia/` con pruebas para libros, sesiones y usuarios.
-- [ ] Las pruebas usan `:memory:` o un archivo temporal que se borra al terminar; nunca tocan `app/data/`.
-- [ ] Las mismas pruebas de contrato se ejecutan contra el repositorio en memoria y contra SQLite, y ambos pasan.
-- [ ] Se prueba el borrado lógico: el registro no aparece en consultas, pero la fila sigue en la tabla.
-- [ ] Se prueba que las migraciones se pueden aplicar dos veces y que una base nueva queda en la versión esperada.
-- [ ] Se prueba que `updated_at` cambia al actualizar un registro.
-- [ ] Todas las pruebas del proyecto (dominio y persistencia) pasan con un solo comando.
+- [ok ] Existe `tests/persistencia/` con pruebas para libros, sesiones y usuarios.
+- [ok ] Las pruebas usan `:memory:` o un archivo temporal que se borra al terminar; nunca tocan `app/data/`.
+- [ok ] Las mismas pruebas de contrato se ejecutan contra el repositorio en memoria y contra SQLite, y ambos pasan.
+- [ok ] Se prueba el borrado lógico: el registro no aparece en consultas, pero la fila sigue en la tabla.
+- [ok ] Se prueba que las migraciones se pueden aplicar dos veces y que una base nueva queda en la versión esperada.
+- [ok ] Se prueba que `updated_at` cambia al actualizar un registro.
+- [ok ] Todas las pruebas del proyecto (dominio y persistencia) pasan con un solo comando.
 
 ### HU-0.11 · Composición en `main.py` con SQLite
 
