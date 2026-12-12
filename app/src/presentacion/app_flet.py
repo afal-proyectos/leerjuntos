@@ -1,7 +1,7 @@
 """
 Responsabilidades:
   * Montar el layout (contenido + barra inferior permanente).
-  * Navegar entre vistas estáticas (01-04) y abrir diálogos flotantes (10-13).
+  * Navegar entre vistas estáticas (v01-v04) y abrir diálogos flotantes (v10-v13).
   * Mantener el estado de la UI: usuario, libro activo y sesión de lectura en curso.
 """
 
@@ -42,7 +42,7 @@ class ControladorUI:
         self.libro_activo = None
         self.sesion = None
         self.mensaje = ""
-        self.vista_actual = "01_inicio"
+        self.vista_actual = "v01_inicio"
         self.vista_kw: dict = {}
 
         # Cronómetro / diálogos
@@ -69,7 +69,7 @@ class ControladorUI:
         self.contenedor = ft.Container(expand=True, padding=16)
         self.btn_stats = boton(
             ft.Text("Estadísticas", color=AZULHARRY),
-            lambda e: self.navegar("04_estadistica_usuario"),
+            lambda e: self.navegar("v04_estadistica_usuario"),
             icono=ft.Icons.BAR_CHART,
             expand=True,
             tam=12,
@@ -77,7 +77,7 @@ class ControladorUI:
         )
         self.btn_nuevo = boton(
             ft.Text("Agregar Libro", color=AZULHARRY),
-            lambda e: self.abrir_dialogo("13_nuevo_libro"),
+            lambda e: self.abrir_dialogo("v13_nuevo_libro"),
             # rojo=True,
             bgcolor=VERDEHARRY,
             # icono=ft.Icons.ADD,
@@ -87,7 +87,7 @@ class ControladorUI:
         )
         self.btn_biblio = boton(
             ft.Text("Biblioteca", color=AZULHARRY),
-            lambda e: self.navegar("02_biblioteca_completa"),
+            lambda e: self.navegar("v02_biblioteca_completa"),
             icono=ft.Icons.MENU_BOOK,
             expand=True,
             tam=12,
@@ -104,7 +104,7 @@ class ControladorUI:
         page.add(ft.Column([self.contenedor, barra], expand=True, spacing=0))
 
         # Siempre se pide usuario al arrancar
-        self.abrir_dialogo("10_cuenta")
+        self.abrir_dialogo("v10_cuenta")
 
     def _actualizar_barra(self) -> None:
         bloqueada = self.usuario is None
@@ -163,7 +163,7 @@ class ControladorUI:
         self.libro_activo = self._libro_por_defecto()
         self.cerrar_dialogo()
         self._actualizar_barra()
-        self.navegar("01_inicio")
+        self.navegar("v01_inicio")
 
     def cerrar_sesion_usuario(self) -> None:
         if self.sesion_activa:
@@ -177,7 +177,7 @@ class ControladorUI:
         self.mensaje = ""
         self.contenedor.content = None
         self._actualizar_barra()  # vuelve a bloquear la barra inferior
-        self.abrir_dialogo("10_cuenta")
+        self.abrir_dialogo("v10_cuenta")
 
     # ---------------- Datos de biblioteca ----------------
     def resumen_libros(self, usuario_id: str | None = None) -> list[dict]:

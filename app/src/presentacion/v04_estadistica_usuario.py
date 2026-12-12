@@ -16,5 +16,5 @@ def construir(ui) -> ft.Control:
         ui,
         ui.usuario["id_usuario"],
         f"Mis estadísticas {anio}",
-        on_volver=lambda e: ui.navegar("01_inicio"),
+        on_volver=lambda e: ui.navegar("v01_inicio"),
     )

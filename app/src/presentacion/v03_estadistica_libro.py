@@ -10,5 +10,5 @@ FONDO = GRIS_BARRA
 
 def construir(ui, libro) -> ft.Control:
     return contenido_estadistica_libro(
-        ui, libro, on_volver=lambda e: ui.navegar("02_biblioteca_completa")
+        ui, libro, on_volver=lambda e: ui.navegar("v02_biblioteca_completa")
     )

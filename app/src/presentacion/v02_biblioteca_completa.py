@@ -16,7 +16,7 @@ FONDO = GRIS_BARRA
 
 
 def construir(ui) -> ft.Control:
-    filas = [encabezado("Biblioteca", lambda e: ui.navegar("01_inicio"))]
+    filas = [encabezado("Biblioteca", lambda e: ui.navegar("v01_inicio"))]
     resumen = ui.resumen_libros()
 
     if not resumen:
@@ -27,10 +27,10 @@ def construir(ui) -> ft.Control:
 
         def elegir(e, libro=libro) -> None:
             ui.seleccionar_libro(libro)
-            ui.navegar("01_inicio")
+            ui.navegar("v01_inicio")
 
         def ver_estadisticas(e, libro=libro) -> None:
-            ui.navegar("03_estadistica_libro", libro=libro)
+            ui.navegar("v03_estadistica_libro", libro=libro)
 
         contenido = ft.Column(
             [

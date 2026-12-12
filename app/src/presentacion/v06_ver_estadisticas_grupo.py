@@ -24,7 +24,7 @@ FONDO = GRIS_BARRA
 
 def construir(ui, grupo) -> ft.Control:
     filas = [
-        encabezado(grupo.nombre, lambda e: ui.navegar("05_ver_grupos")),
+        encabezado(grupo.nombre, lambda e: ui.navegar("v05_ver_grupos")),
         texto("Lo que está leyendo cada miembro del grupo", 12, color=AZULHARRY),
     ]
     yo = ui.usuario["id_usuario"]
@@ -33,7 +33,7 @@ def construir(ui, grupo) -> ft.Control:
         etiqueta = miembro["apodo"] + (" (tú)" if miembro["id_usuario"] == yo else "")
 
         def ver_usuario(e, m=miembro) -> None:
-            ui.navegar("07_ver_estadistica_amigo", grupo=grupo, miembro=m)
+            ui.navegar("v07_ver_estadistica_amigo", grupo=grupo, miembro=m)
 
         boton_stats = ft.Container(
             content=ft.IconButton(
@@ -62,7 +62,7 @@ def construir(ui, grupo) -> ft.Control:
 
             def ver_libro(e, m=miembro, l=libro) -> None:
                 ui.navegar(
-                    "08_ver_estadistica_libro_amigo", grupo=grupo, miembro=m, libro=l
+                    "v08_ver_estadistica_libro_amigo", grupo=grupo, miembro=m, libro=l
                 )
 
             contenido.append(

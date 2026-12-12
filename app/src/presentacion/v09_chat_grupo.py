@@ -85,7 +85,7 @@ def construir(ui, grupo) -> ft.Control:
         [
             ft.Container(
                 content=encabezado(
-                    f"Chat: {grupo.nombre}", lambda e: ui.navegar("05_ver_grupos")
+                    f"Chat: {grupo.nombre}", lambda e: ui.navegar("v05_ver_grupos")
                 ),
                 expand=True,
             ),

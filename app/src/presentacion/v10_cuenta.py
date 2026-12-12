@@ -26,7 +26,7 @@ def crear_dialogo(ui, mensaje: str = "") -> ft.AlertDialog:
         ui.iniciar_sesion_usuario(usuario)
 
     def nueva_cuenta(e) -> None:
-        ui.abrir_dialogo("11_nueva_cuenta")
+        ui.abrir_dialogo("v11_nueva_cuenta")
 
     apodo = ft.TextField(
         label=ft.Text(

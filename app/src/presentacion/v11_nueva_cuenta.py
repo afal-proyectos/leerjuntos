@@ -23,7 +23,7 @@ def crear_dialogo(ui) -> ft.AlertDialog:
     error = ft.Text("", color=ROJO, size=12)
 
     def cancelar(e) -> None:
-        ui.abrir_dialogo("10_cuenta")
+        ui.abrir_dialogo("v10_cuenta")
 
     def guardar(e) -> None:
         exito, mensaje, _usuario = ui.servicio_auth.registrar_usuario(
@@ -34,7 +34,7 @@ def crear_dialogo(ui) -> ft.AlertDialog:
             ui.page.update()
             return
         ui.abrir_dialogo(
-            "10_cuenta", mensaje="Cuenta creada. Ingresa con tu apodo y contraseña."
+            "v10_cuenta", mensaje="Cuenta creada. Ingresa con tu apodo y contraseña."
         )
 
     return ft.AlertDialog(

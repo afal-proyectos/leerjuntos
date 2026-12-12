@@ -236,14 +236,14 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] La app arranca y las pruebas pasan en Linux Mint (prueba de humo).
-- [ ] Los nombres de archivo usan un solo estilo de mayúsculas y minúsculas, y `dataEsquema/esquemaSQL.SQL` y `.sql` no están duplicados.
-- [ ] La dependencia de desarrollo (pytest) y las de ejecución están en archivos de dependencias separados.
-- [ ] Existe un registro de decisiones con tres entradas breves: sin ORM, puertos por agregado dentro del dominio y ruta provisoria del archivo SQLite.
-- [ ] `documentacion/04_diagrama_clases.puml` refleja los puertos nuevos.
-- [ ] `documentacion/01_backlog.md` está actualizado con este sprint y sus resultados.
-- [ ] Las ideas surgidas durante el sprint quedaron en el backlog o en "No ahora", no en el código.
-- [ ] Se revisó la lista de la definición de terminado (sección 16 del brief) punto por punto.
+- [pendiente ] La app arranca y las pruebas pasan en Linux Mint (prueba de humo).
+- [ok ] Los nombres de archivo usan un solo estilo de mayúsculas y minúsculas, y `dataEsquema/esquemaSQL.SQL` y `.sql` no están duplicados.
+- [ok ] La dependencia de desarrollo (pytest) y las de ejecución están en archivos de dependencias separados.
+- [ok ] Existe un registro de decisiones con tres entradas breves: sin ORM, puertos por agregado dentro del dominio y ruta provisoria del archivo SQLite.
+- [ok ] `documentacion/04_diagrama_clases.puml` refleja los puertos nuevos.
+- [ok ] `documentacion/01_backlog.md` está actualizado con este sprint y sus resultados.
+- [ok ] Las ideas surgidas durante el sprint quedaron en el backlog o en "No ahora", no en el código.
+- [ok ] Se revisó la lista de la definición de terminado (sección 16 del brief) punto por punto.
 
 ---
 

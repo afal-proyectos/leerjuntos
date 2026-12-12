@@ -18,11 +18,11 @@ def crear_dialogo(ui) -> ft.AlertDialog:
     def elegir(libro) -> None:
         ui.seleccionar_libro(libro)  # si hay sesión en curso, deja un aviso en Inicio
         ui.cerrar_dialogo()
-        ui.navegar("01_inicio")
+        ui.navegar("v01_inicio")
 
     def ver_toda(e) -> None:
         ui.cerrar_dialogo()
-        ui.navegar("02_biblioteca_completa")
+        ui.navegar("v02_biblioteca_completa")
 
     items = []
     for r in ui.resumen_libros()[:4]:

@@ -12,6 +12,6 @@ def construir(ui, grupo, miembro, libro) -> ft.Control:
     return contenido_estadistica_libro(
         ui,
         libro,
-        on_volver=lambda e: ui.navegar("06_ver_estadisticas_grupo", grupo=grupo),
+        on_volver=lambda e: ui.navegar("v06_ver_estadisticas_grupo", grupo=grupo),
         subtitulo=f"Lectura de {miembro['apodo']}",
     )

@@ -1,9 +1,15 @@
+
+-- ========================================================
+-- ESQUEMA SQLITE LOCAL (versión 1) - Leer Juntos
+-- Fuente de verdad: app/src/persistencia/sqlite/migraciones/001_esquema_inicial.sql
+-- Este archivo es solo documentación; si cambia una migración, actualízalo.
+-- El esquema de Supabase (Postgres) vive aparte: esquema_supabase.sql
+-- ========================================================
+ 
 -- Migración 001: esquema inicial (usuarios, libros, sesiones_lectura).
 -- Convenciones: ids = UUID generado por el cliente (TEXT); fechas = texto ISO 8601 en UTC;
 -- deleted_at NULL = registro activo (borrado lógico). No incluir BEGIN/COMMIT.
-
-
-
+ 
 CREATE TABLE usuarios (
     id_usuario     TEXT PRIMARY KEY,
     email          TEXT NOT NULL,
@@ -15,12 +21,11 @@ CREATE TABLE usuarios (
     updated_at     TEXT NOT NULL,
     deleted_at     TEXT
 );
-
+ 
 -- Un apodo no puede repetirse
 -- apodo normalizado por el dominio (calcular_apodo_clave)
-
 CREATE UNIQUE INDEX ux_usuarios_apodo_clave ON usuarios (apodo_clave);
-
+ 
 CREATE TABLE libros (
     id_libro       TEXT PRIMARY KEY,
     usuario_id     TEXT NOT NULL REFERENCES usuarios (id_usuario),
@@ -32,9 +37,9 @@ CREATE TABLE libros (
     updated_at     TEXT NOT NULL,
     deleted_at     TEXT
 );
-
+ 
 CREATE INDEX idx_libros_usuario ON libros (usuario_id);
-
+ 
 CREATE TABLE sesiones_lectura (
     id_sesion      TEXT PRIMARY KEY,
     libro_id       TEXT NOT NULL REFERENCES libros (id_libro),
@@ -49,6 +54,6 @@ CREATE TABLE sesiones_lectura (
     updated_at     TEXT NOT NULL,
     deleted_at     TEXT
 );
-
+ 
 CREATE INDEX idx_sesiones_libro ON sesiones_lectura (libro_id);
 CREATE INDEX idx_sesiones_usuario ON sesiones_lectura (usuario_id);

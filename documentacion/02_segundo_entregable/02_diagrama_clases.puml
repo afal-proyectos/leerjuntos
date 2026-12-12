@@ -1,0 +1,256 @@
+
+@startuml 04_diagrama_clases
+title Leer Juntos - Diagrama de clases (fin del Sprint 0.1)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+ 
+package "dominio" {
+ 
+  package "entidades" {
+    class Libro {
+      +id_libro : str
+      +usuario_id : str
+      +titulo : str
+      +autor : str
+      +genero : str
+      +total_paginas : int
+      +portada_url : str
+      +calcular_porcentaje_avance(pagina_actual) : float
+      +to_dict() : dict
+      +from_dict(data) : Libro
+    }
+ 
+    enum EstadoSesion {
+      INACTIVA
+      LEYENDO
+      PAUSADA
+      FINALIZADA
+      GUARDADA
+    }
+ 
+    class SesionLectura {
+      +id_sesion : str
+      +libro_id : str
+      +usuario_id : str
+      +pagina_inicio : int
+      +pagina_fin : int | None
+      +inicio_utc : datetime | None
+      +fin_utc : datetime | None
+      +minutos_pausa : float
+      +estado : EstadoSesion
+      +iniciar()
+      +pausar()
+      +reanudar()
+      +detener(pagina_fin)
+      +calcular_minutos_netos() : float
+      +calcular_paginas_leidas() : int
+      +calcular_velocidad_ppm() : float
+    }
+ 
+    class Usuario {
+      +id_usuario : str
+      +email : str
+      +apodo : str
+      +clave_hash : str
+      +rol : str
+      +fecha_registro : str
+      +apodo_clave : str
+    }
+ 
+    class Grupo {
+      +id_grupo : str
+      +nombre : str
+      +admin_id : str
+      +codigo_acceso : str
+      +fecha_creacion : str
+      +generar_codigo() : str
+    }
+ 
+    class MiembroGrupo {
+      +id_grupo : str
+      +id_usuario : str
+      +fecha_union : str
+    }
+ 
+    class Mensaje {
+      +id_mensaje : str
+      +grupo_id : str
+      +usuario_id : str
+      +informacion : str
+      +tipo : str
+      +fecha_envio : str
+    }
+  }
+ 
+  package "puertos" {
+    interface RepositorioLibros <<puerto>> {
+      +guardar_libro(libro) : bool
+      +obtener_libros(usuario_id) : list
+      +obtener_libro_por_id(id_libro) : Libro | None
+      +editar_libro(libro) : bool
+      +borrar_libro(id_libro) : bool
+    }
+ 
+    interface RepositorioSesiones <<puerto>> {
+      +registrar_sesion(sesion) : bool
+      +obtener_sesiones(libro_id) : list
+      +obtener_sesiones_por_usuario(usuario_id) : list
+      +borrar_sesion(id_sesion) : bool
+    }
+ 
+    interface RepositorioUsuarios <<puerto>> {
+      +guardar_usuario(usuario) : bool
+      +obtener_usuario_por_apodo(apodo) : Usuario | None
+      +obtener_usuario_por_id(id_usuario) : Usuario | None
+    }
+ 
+    interface RepositorioGrupos <<puerto>> {
+      +crear_grupo(grupo) : bool
+      +obtener_grupo_por_codigo(codigo) : Grupo | None
+      +obtener_grupos_usuario(id_usuario) : list
+      +agregar_miembro_grupo(miembro) : bool
+      +obtener_miembros_grupo(id_grupo) : list
+    }
+ 
+    interface RepositorioMensajes <<puerto>> {
+      +guardar_mensaje(mensaje) : bool
+      +obtener_mensajes_grupo(grupo_id) : list
+      +eliminar_mensaje(id_mensaje) : bool
+    }
+  }
+ 
+  package "servicios" {
+    class ControladorLectura {
+      +registrar_libro(...) : Libro
+      +obtener_biblioteca(usuario_id) : list
+      +editar_libro(libro) : bool
+      +borrar_libro(id_libro) : bool
+      +descartar_sesion(id_sesion) : bool
+      +iniciar_sesion_lectura(...) : SesionLectura
+      +finalizar_y_guardar_sesion(sesion, pagina_fin) : dict
+    }
+ 
+    class ServicioAutenticacion {
+      +registrar_usuario(email, apodo, contrasena)
+      +iniciar_sesion(apodo, contrasena)
+    }
+ 
+    class ServicioSesionManual {
+      +agregar_sesion(libro, usuario_id, pagina_inicio, pagina_fin, minutos)
+    }
+ 
+    class GestorGrupos {
+      +crear_grupo(nombre, admin_id)
+      +unirse_a_grupo(codigo, id_usuario)
+      +enviar_mensaje(...)
+      +obtener_chat_grupo(grupo_id)
+      +moderar_eliminar_mensaje(...)
+    }
+ 
+    class CalculadorProyecciones {
+      +obtener_pares_ordenados(sesiones)
+      +estimar_tiempo_restante(libro, sesiones, pagina_actual)
+    }
+ 
+    class ServicioMetricasLibro
+    class ServicioMetricasPersonal
+    class ServicioMetricasGenero
+  }
+ 
+  note right of Usuario
+    apodo_clave se calcula con
+    calcular_apodo_clave()
+    (NFKC + casefold)
+  end note
+}
+ 
+package "persistencia" {
+ 
+  package "sqlite" {
+    class conexion <<modulo>> {
+      +obtener_conexion(db_path)
+      +transaccion(db_path)
+      +aplicar_migraciones(db_path)
+    }
+    class RepositorioLibrosSQLite
+    class RepositorioSesionesSQLite
+    class RepositorioUsuariosSQLite
+  }
+ 
+  package "memoria (pruebas)" {
+    class RepositorioLibrosMemoria
+    class RepositorioSesionesMemoria
+    class RepositorioUsuariosMemoria
+  }
+ 
+  class RepositorioJSON <<en uso: grupos y mensajes>>
+ 
+  package "obsoleto (fase 2)" {
+    class IRepositorioDatos <<obsoleto>>
+    class RepositorioHibrido
+    class RepositorioSupabase
+  }
+}
+ 
+package "presentacion" {
+  class ControladorUI
+}
+ 
+class main <<raiz de composicion>>
+ 
+' --- Entidades ---
+Libro "1" -- "0..*" SesionLectura
+SesionLectura --> EstadoSesion
+Usuario "1" -- "0..*" Libro
+Grupo "1" -- "0..*" MiembroGrupo
+Grupo "1" -- "0..*" Mensaje
+ 
+' --- Servicios usan puertos ---
+ControladorLectura ..> RepositorioLibros
+ControladorLectura ..> RepositorioSesiones
+ControladorLectura ..> CalculadorProyecciones
+ControladorLectura ..> ServicioMetricasLibro
+ServicioAutenticacion ..> RepositorioUsuarios
+ServicioSesionManual ..> RepositorioSesiones
+ServicioSesionManual ..> RepositorioLibros
+GestorGrupos ..> RepositorioGrupos
+GestorGrupos ..> RepositorioMensajes
+ 
+' --- Adaptadores implementan puertos ---
+RepositorioLibrosSQLite ..|> RepositorioLibros
+RepositorioSesionesSQLite ..|> RepositorioSesiones
+RepositorioUsuariosSQLite ..|> RepositorioUsuarios
+RepositorioLibrosMemoria ..|> RepositorioLibros
+RepositorioSesionesMemoria ..|> RepositorioSesiones
+RepositorioUsuariosMemoria ..|> RepositorioUsuarios
+RepositorioLibrosSQLite ..> conexion
+RepositorioSesionesSQLite ..> conexion
+RepositorioUsuariosSQLite ..> conexion
+RepositorioSesionesMemoria ..> RepositorioLibros : oculta sesiones\nde libros borrados
+ 
+' --- Alias obsoleto y repositorios antiguos ---
+IRepositorioDatos ..|> RepositorioLibros
+IRepositorioDatos ..|> RepositorioSesiones
+IRepositorioDatos ..|> RepositorioUsuarios
+IRepositorioDatos ..|> RepositorioGrupos
+IRepositorioDatos ..|> RepositorioMensajes
+RepositorioJSON --|> IRepositorioDatos
+RepositorioHibrido --|> IRepositorioDatos
+RepositorioSupabase --|> IRepositorioDatos
+ 
+' --- Composicion ---
+main ..> ControladorLectura : crea
+main ..> ServicioAutenticacion : crea
+main ..> GestorGrupos : crea
+main ..> RepositorioLibrosSQLite : crea
+main ..> RepositorioSesionesSQLite : crea
+main ..> RepositorioUsuariosSQLite : crea
+main ..> RepositorioJSON : crea
+main ..> ControladorUI : crea
+ControladorUI ..> ControladorLectura
+ControladorUI ..> ServicioAutenticacion
+ControladorUI ..> GestorGrupos
+ControladorUI ..> RepositorioUsuarios
+ 
+@enduml

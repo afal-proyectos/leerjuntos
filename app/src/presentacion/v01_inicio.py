@@ -118,7 +118,7 @@ def construir(ui) -> ft.Control:
     btn_inicio.on_click = al_iniciar
     btn_pausa.on_click = al_pausar
     btn_stop.on_click = al_detener
-    btn_manual.on_click = lambda e: ui.abrir_dialogo("16_sesion_manual")
+    btn_manual.on_click = lambda e: ui.abrir_dialogo("v16_sesion_manual")
     _estado_botones()
     ui.tick_cb = tick
 
@@ -155,14 +155,14 @@ def construir(ui) -> ft.Control:
                 [
                     boton(
                         ft.Text("Cambiar Libro", color=AZULHARRY),
-                        lambda e: ui.abrir_dialogo("12_lista_biblioteca"),
+                        lambda e: ui.abrir_dialogo("v12_lista_biblioteca"),
                         icono=ft.Icons.MENU_BOOK,
                         expand=True,
                         bgcolor=NARANJOHARRY,
                     ),
                     boton(
                         ft.Text("Tus Grupos", color=AZULHARRY),
-                        lambda e: ui.navegar("05_ver_grupos"),
+                        lambda e: ui.navegar("v05_ver_grupos"),
                         icono=ft.Icons.GROUP,
                         expand=True,
                         bgcolor=NARANJOHARRY,

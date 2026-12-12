@@ -16,5 +16,5 @@ def construir(ui, grupo, miembro) -> ft.Control:
         ui,
         miembro["id_usuario"],
         f"{miembro['apodo']} · {anio}",
-        on_volver=lambda e: ui.navegar("06_ver_estadisticas_grupo", grupo=grupo),
+        on_volver=lambda e: ui.navegar("v06_ver_estadisticas_grupo", grupo=grupo),
     )

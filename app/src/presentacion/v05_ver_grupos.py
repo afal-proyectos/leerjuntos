@@ -18,7 +18,7 @@ FONDO = GRIS_BARRA
 
 
 def construir(ui) -> ft.Control:
-    volver = lambda e: ui.navegar("01_inicio")
+    volver = lambda e: ui.navegar("v01_inicio")
     if ui.gestor_grupos is None:
         return ft.Column(
             [
@@ -36,14 +36,14 @@ def construir(ui) -> ft.Control:
             [
                 boton(
                     texto=ft.Text("Crear grupo", color=AZULHARRY),
-                    on_click=lambda e: ui.abrir_dialogo("14_crear_grupos"),
+                    on_click=lambda e: ui.abrir_dialogo("v14_crear_grupos"),
                     icono=ft.Icons.ADD,
                     expand=True,
                     bgcolor=NARANJOHARRY,
                 ),
                 boton(
                     texto=ft.Text("Unirse", color=AZULHARRY),
-                    on_click=lambda e: ui.abrir_dialogo("15_unirse_grupos"),
+                    on_click=lambda e: ui.abrir_dialogo("v15_unirse_grupos"),
                     icono=ft.Icons.VPN_KEY,
                     expand=True,
                     bgcolor=NARANJOHARRY,
@@ -69,7 +69,7 @@ def construir(ui) -> ft.Control:
                         boton(
                             texto=ft.Text("Lecturas", color=AZULHARRY),
                             on_click=lambda e, g=g: ui.navegar(
-                                "06_ver_estadisticas_grupo", grupo=g
+                                "v06_ver_estadisticas_grupo", grupo=g
                             ),
                             icono=ft.Icons.PEOPLE,
                             expand=True,
@@ -79,7 +79,7 @@ def construir(ui) -> ft.Control:
                         boton(
                             texto=ft.Text("Chat", color=AZULHARRY),
                             on_click=lambda e, g=g: ui.navegar(
-                                "09_chat_grupo", grupo=g
+                                "v09_chat_grupo", grupo=g
                             ),
                             icono=ft.Icons.CHAT,
                             expand=True,
