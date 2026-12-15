@@ -1,0 +1,204 @@
+# Backlog del Sprint 1.1 — Biblioteca completa
+
+Proyecto: Leer Juntos · Fase 1 de la hoja de ruta (primer sprint) · Desarrollador único
+
+## Sprint Goal
+
+**El lector administra su biblioteca completa desde la interfaz: agrega libros buscándolos por título o autor (datos y portada desde Open Library, con ingreso manual siempre disponible), los edita y los borra, y descarta sesiones registradas por error. Las reglas de negocio viven en el dominio y todo sigue funcionando sin internet.**
+
+## Decisiones que enmarcan el sprint
+
+*(Las marcadas con ⚠ están por confirmar antes de empezar.)*
+
+- ⚠ **Catálogo de libros: Open Library.** Es gratuita y no exige clave. Según su documentación (consultada en diciembre de 2026) limita a 1 solicitud por segundo si no te identificas y a 3 si envías un `User-Agent` con el nombre de la aplicación y un contacto.
+  *Por qué no Google Books:* exige una clave de API en cada solicitud; una clave incrustada en una app de escritorio queda expuesta y su cuota se comparte entre todos los usuarios, lo que choca con la regla del brief de que los secretos no viven en el cliente. Si más adelante hace falta, puede usarse detrás de un servicio propio (Edge Function).
+- ⚠ **Contacto para el `User-Agent`:** un correo del proyecto, no el personal (el archivo con ese texto se publica en el repositorio).
+- **Sin dependencias nuevas.** Las llamadas HTTP usan `urllib` de la librería estándar, con tiempo de espera. El dominio no importa nada de red.
+- **Puertos nuevos en el dominio:** `CatalogoLibros` (buscar datos de libros) y `AlmacenPortadas` (guardar y recuperar portadas). Sus adaptadores viven en una carpeta nueva, `app/src/externos/`, y `main.py` los compone.
+- **La búsqueda solo ocurre por una acción del lector** (botón "Buscar"), nunca mientras escribe, y corre en segundo plano para no congelar la ventana.
+- **Privacidad:** a internet solo sale el texto que el lector escribió en el buscador; ningún dato de cuenta ni de lectura.
+- **Portadas:** se guarda la URL y se cachea la imagen en `app/data/portadas/` (ruta provisoria definida en `main.py`, como la de SQLite). No se sube nada a Supabase Storage (brief, sección 8).
+- **La portada es opcional:** si no hay o falla la descarga, el libro se guarda igual.
+- **Interfaz:** se reutilizan los componentes de `ui_comun`; sin rediseño general y sin lógica de negocio dentro de las vistas.
+- **Esquema:** no hay migración nueva; las columnas `genero` y `portada_url` ya existen.
+
+## Estructura objetivo
+
+```
+app/
+  data/
+    portadas/                      # imágenes cacheadas (fuera de Git)
+  src/
+    dominio/
+      models_datos_libro.py        # DatosLibro (objeto de valor)
+      puertos/
+        catalogo_libros.py
+        almacen_portadas.py
+    externos/
+      __init__.py
+      open_library.py              # adaptador del catálogo
+      portadas_locales.py          # adaptador de portadas
+    presentacion/
+      v13_nuevo_libro.py           # + búsqueda
+      v17_editar_libro.py          # nuevo diálogo
+  tests/
+    fixtures/
+      open_library_*.json          # respuestas reales de ejemplo
+    externos/
+```
+
+---
+
+## Historias de usuario del sprint (en orden lógico)
+
+### HU-1.1 · Correcciones heredadas del Sprint 0.1
+
+**Como** desarrollador, **deseo** corregir los errores detectados al cerrar el Sprint 0.1 **para** empezar la fase 1 sobre una base sin fallas conocidas.
+
+Criterios de aceptación:
+
+- [ ] Existe una prueba que reproduce el fallo de `ServicioMetricasPersonal.calcular_acumulado_anual` cuando la página final de una sesión es 0 (hoy `max()` recibe una secuencia vacía y las estadísticas personales se rompen), y con la corrección pasa.
+- [ ] `ControladorLectura.finalizar_y_guardar_sesion` rechaza (`ValueError`) una página inicial o final mayor al total del libro; hoy solo lo valida la interfaz. Los diálogos siguen mostrando su mensaje.
+- [ ] `ServicioAutenticacion` usa el nombre `repo_usuarios` para su atributo (hoy `repo_usuario`); una búsqueda en todo el proyecto no encuentra el nombre antiguo y `pytest` completo pasa.
+- [ ] `ServicioSesionManual.agregar_sesion` tiene anotaciones de tipo en todos sus parámetros.
+- [ ] `documentacion/` sin números repetidos (hoy dos archivos `04_...` en `02_segundo_entregable/`).
+- [ ] `arquitectura.md` corregido: `requirements*.txt`, `README.md`, `.env.example`, `.puml`, `test_esquema.py`, `test_sesion.py` (hoy falta) y `test_libro.py` (hoy aparece dos veces).
+- [ ] El estado de HU-0.12 en los documentos del sprint anterior refleja la prueba de humo en Linux como pendiente.
+- [ ] Todas las pruebas pasan.
+
+### HU-1.2 · Editar un libro desde la interfaz
+
+**Como** lector, **deseo** corregir los datos de un libro de mi biblioteca **para** mantenerla al día sin tener que borrar y volver a crear el libro.
+
+Criterios de aceptación:
+
+- [ ] Cada libro de la biblioteca (vista 02) tiene un botón "Editar" que abre un diálogo con título, autor, género y total de páginas ya cargados.
+- [ ] Guardar usa `ControladorLectura.editar_libro`; la biblioteca, el libro activo del inicio y las estadísticas muestran el cambio sin reiniciar la app.
+- [ ] Si el nuevo total de páginas es menor a la página más avanzada leída, el diálogo muestra el mensaje de D-006 y no guarda.
+- [ ] Título y autor son obligatorios y el total debe ser un entero mayor a cero, con los mismos mensajes del diálogo "Nuevo libro".
+- [ ] Si se edita el libro activo, el inicio muestra los datos nuevos.
+- [ ] El cambio persiste al cerrar y volver a abrir la app.
+- [ ] La vista no contiene reglas de negocio: solo llama al caso de uso y muestra el mensaje.
+
+### HU-1.3 · Borrar un libro desde la interfaz
+
+**Como** lector, **deseo** quitar un libro de mi biblioteca **para** que mis estadísticas reflejen solo lo que realmente leo.
+
+Criterios de aceptación:
+
+- [ ] Cada libro tiene un botón "Eliminar" que pide confirmación e indica cuántas sesiones dejarán de contar.
+- [ ] Al confirmar se usa `borrar_libro`; el libro desaparece de la biblioteca, del selector de libros, de las estadísticas personales y de las de género.
+- [ ] Si era el libro activo, el inicio pasa al libro más recientemente leído o a "Aún no tienes libros".
+- [ ] No se puede borrar el libro mientras tiene una sesión en curso (cronómetro activo); se muestra un aviso.
+- [ ] Sus sesiones dejan de verse (D-005) pero siguen en la base.
+- [ ] Hay prueba automática del caso de uso y recorrido manual completo.
+
+### HU-1.4 · Descartar una sesión desde la interfaz
+
+**Como** lector, **deseo** descartar una sesión registrada por error **para** que mis estadísticas y proyecciones reflejen solo lo que realmente leí.
+
+Criterios de aceptación:
+
+- [ ] En la tabla de sesiones de las estadísticas de **mis** libros cada fila tiene "Descartar", con confirmación que muestra fecha y páginas de la sesión.
+- [ ] Usa `descartar_sesion`; las estadísticas, el porcentaje de la biblioteca y la página sugerida al iniciar una sesión se actualizan.
+- [ ] El botón **no** aparece al ver el libro de otro miembro del grupo (vista 08): solo el dueño descarta.
+- [ ] No se puede descartar una sesión en curso (aún no guardada).
+- [ ] El cambio persiste al cerrar y volver a abrir la app.
+
+### HU-1.5 · Puerto de catálogo y adaptador de Open Library
+
+**Como** desarrollador, **deseo** un puerto de catálogo de libros con un adaptador de Open Library **para** completar los datos de un libro desde una fuente externa sin acoplar el dominio a internet.
+
+Criterios de aceptación:
+
+- [ ] **Primer paso (spike):** consulta real con tres libros (uno popular, uno en español, uno sin portada); las respuestas se guardan en `tests/fixtures/` y se anota qué campos vienen siempre y cuáles faltan (páginas, género, portada).
+- [ ] Existe `dominio/puertos/catalogo_libros.py` con `buscar(texto)`, que devuelve una lista de `DatosLibro` (vacía si no hay resultados) o lanza `CatalogoNoDisponible` si no hay conexión o el servicio falla. Tiene docstring con su contrato.
+- [ ] `DatosLibro` es un objeto de valor inmutable del dominio: título, autor, género (opcional), total de páginas (opcional), URL de portada (opcional) e identificador externo. No importa librerías de terceros.
+- [ ] `externos/open_library.py` usa `urllib` (sin dependencias nuevas), envía `User-Agent` con el nombre de la app y el contacto, tiene tiempo de espera, pide a lo más 10 resultados y solo los campos necesarios.
+- [ ] Hay a lo más una solicitud por acción del lector; respeta el límite de 1 por segundo.
+- [ ] Los campos faltantes en la respuesta no rompen nada: quedan vacíos o en `None`.
+- [ ] Sin red, tiempo agotado, respuesta con JSON inválido o código HTTP distinto de 200 producen `CatalogoNoDisponible` con un mensaje legible; ninguna excepción cruda llega a la interfaz.
+- [ ] Las pruebas no usan internet: el adaptador recibe por constructor la función que hace la solicitud y se prueba con los archivos de `tests/fixtures/`. Existe un catálogo en memoria para probar servicios e interfaz.
+- [ ] Una búsqueda de `import` en `dominio/` no muestra `urllib`, `http` ni `externos`.
+
+### HU-1.6 · Agregar un libro buscándolo
+
+**Como** lector, **deseo** buscar un libro por título o autor al agregarlo **para** no tener que escribir todos sus datos a mano.
+
+Criterios de aceptación:
+
+- [ ] El diálogo "Nuevo libro" tiene un campo de búsqueda y un botón "Buscar"; **ingresar los datos a mano sigue disponible** sin usar la búsqueda.
+- [ ] La búsqueda corre en segundo plano con un indicador de carga; la ventana no se congela y el botón queda deshabilitado mientras busca.
+- [ ] Se muestran hasta 10 resultados con título, autor y total de páginas si lo hay.
+- [ ] Elegir un resultado precarga el formulario (título, autor, género, total de páginas y portada), todo editable antes de guardar; si falta el total de páginas, el formulario lo pide.
+- [ ] Sin internet o con un error del servicio se muestra un mensaje claro ("No se pudo consultar el catálogo; puedes ingresar el libro a mano") y el formulario manual funciona.
+- [ ] Una búsqueda sin resultados lo informa.
+- [ ] A internet solo sale el texto escrito en el buscador.
+- [ ] La app arranca y todo lo demás funciona sin conexión.
+- [ ] Recorrido manual: con red, sin red, sin resultados y con un resultado sin total de páginas.
+
+### HU-1.7 · Portadas con caché local
+
+**Como** lector, **deseo** ver la portada de mis libros, también sin internet, **para** reconocerlos de un vistazo.
+
+Criterios de aceptación:
+
+- [ ] Existe `dominio/puertos/almacen_portadas.py` con `guardar(id_libro, url)`, que devuelve la ruta local o `None` si falla, y `obtener(id_libro)`.
+- [ ] `externos/portadas_locales.py` descarga solo por `https`, con tiempo de espera y tamaño máximo, comprueba que el contenido sea una imagen y la guarda en `app/data/portadas/`; la ruta se define en `main.py` y la carpeta está en `.gitignore`.
+- [ ] El nombre del archivo se deriva del `id_libro` y de una lista de extensiones permitidas (jpg, png, webp), nunca de la URL (evita escribir fuera de la carpeta).
+- [ ] Al guardar un libro con `portada_url` se intenta cachear en segundo plano; si falla, el libro se guarda igual.
+- [ ] La biblioteca, el selector de libros y las estadísticas del libro muestran la portada local si existe; si no, un marcador del mismo tamaño.
+- [ ] Sin internet, las portadas ya descargadas se siguen viendo.
+- [ ] Al editar la URL de la portada se vuelve a intentar la descarga.
+- [ ] Al borrar un libro el archivo se conserva (el borrado es lógico); la limpieza de portadas huérfanas queda en el backlog.
+- [ ] Hay pruebas con una descarga falsa (sin internet).
+
+### HU-1.8 · Cierre del sprint
+
+**Como** desarrollador, **deseo** cerrar el sprint con documentación y verificación **para** cumplir la definición de terminado del brief.
+
+Criterios de aceptación:
+
+- [ ] `pytest` completo pasa con un solo comando y el recorrido manual completo funciona (cuenta, libro buscado y manual, editar, borrar, descartar sesión, cronómetro, sesión manual, estadísticas, cerrar y reabrir).
+- [ ] Prueba de humo en Linux Mint, incluida la pendiente del Sprint 0.1; si no hay disponibilidad, se registra de nuevo la excepción con fecha.
+- [ ] Registro de decisiones con: D-009 (versión Android con Dart y Flutter después de la v1), D-010 (Open Library como catálogo), D-011 (puertos `CatalogoLibros` y `AlmacenPortadas`, adaptadores en `externos/`) y D-012 (portadas con caché local).
+- [ ] Brief actualizado: decisión abierta "API de libros" cerrada, y secciones 7 y 15 con la decisión sobre Android.
+- [ ] Diagrama de clases con los puertos y adaptadores nuevos.
+- [ ] Backlog actualizado con resultados; las ideas surgidas quedaron en el backlog o en "No ahora", no en el código.
+- [ ] Revisada la definición de terminado (sección 16 del brief) punto por punto.
+
+---
+
+## Decisiones por confirmar antes de empezar
+
+1. ¿Open Library como catálogo? ---------> SI
+2. ¿Qué correo de contacto del proyecto va en el `User-Agent`? --------> leerjuntos.app@gmail.com
+
+## Fuera de este sprint
+
+- Notas de sesión privadas y posición de lectura (Sprint 1.2).
+- Proyecciones, metas y plazos; reemplazo del valor inventado de 0,5 págs/min (Sprint 1.3).
+- Búsqueda por ISBN o lectura de código de barras.
+- Miniaturas de portadas dentro de la lista de resultados de búsqueda.
+- Limpieza de portadas huérfanas.
+- Cuenta en la nube, sincronización, grupos, chat y recordatorios (fases 2 a 5).
+- Cualquier trabajo de la versión Android.
+
+## Perspectiva de los dos sprints siguientes de la fase 1
+
+- **Sprint 1.2 · Notas de sesión privadas.** Objeto de valor `PosicionDeLectura`, migración 002 (tabla de notas, privadas por defecto), notas de texto al cerrar una sesión y listado por libro. Primera oportunidad de dejar vectores de prueba compartidos con la futura versión Android.
+- **Sprint 1.3 · Proyecciones y metas personales.** Plan de lectura (fecha objetivo y minutos al día), fecha estimada de término con la velocidad real, y manejo explícito de "sin datos suficientes".
+
+## Borradores para el registro de decisiones
+
+**D-009 · Versión Android con Dart y Flutter, después de la v1**
+- **Decisión:** la versión Android se desarrollará con Dart y Flutter una vez terminada la v1 de Windows, reproduciendo el comportamiento de la versión Python con un contrato compartido (esquema SQL, reglas de dominio con vectores de prueba y sincronización con Supabase).
+- **Por qué:** objetivo de aprendizaje y de portafolio; Flutter y Supabase tienen soporte oficial.
+- **Alternativas consideradas:** empaquetar la misma app con Flet para Android (una sola base de código, a evaluar con una prueba previa).
+- **Consecuencias:** dos bases de código; hay que mantener un contrato y vectores de prueba compartidos desde ahora.
+
+**D-010 · Open Library como catálogo de libros**
+- **Decisión:** el catálogo externo es Open Library, accedido con `urllib` e identificando la app con `User-Agent`.
+- **Por qué:** gratuita, sin clave, compatible con la regla de no guardar secretos en el cliente.
+- **Alternativas descartadas:** Google Books (clave en cada solicitud y cuota compartida).
+- **Consecuencias:** hay que tolerar datos incompletos (páginas, género, portada) y respetar los límites de uso.

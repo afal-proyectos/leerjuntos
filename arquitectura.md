@@ -13,6 +13,9 @@ LeerJuntos/
 │   └── esquema_supabase.sql
 │
 ├── documentacion
+│   ├── 00_docuementos_complemenrarios/
+│   │      └── 01_prueba_humo_linux.md
+│   │
 │   ├── 01_primer_entregable/      #verisión inicial "Time Turner", proyecto académico
 │   │   ├── 01_backlog.md
 │   │   ├── 02_caso_de_uso.puml
@@ -26,8 +29,9 @@ LeerJuntos/
 │       ├── 01_brief_proyecto.md
 │       ├── 02_diagrama_clases.puml
 │       ├── 03_registro_decisiones.md
-│       ├── 04_backlog_sprint01.md
-│       └── 04_resultados_sprint01.md
+│       ├── 04_backlog_sprint0.1.md
+│       ├── 05_resultados_sprint0.1.md
+│       └── 06_backlog_sprint1.1.md
 │
 └── app/
     ├── data/  
@@ -118,7 +122,7 @@ LeerJuntos/
     │   │   ├── test_contrato_sesiones.py    # corre en memoria Y SQLite
     │   │   ├── test_contrato_usuarios.py    # corre en memoria Y SQLite
     │   │   ├── test_sqlite_propio.py        # solo lo que ocurre en SQLite
-    │   │   ├── test_esquemma.py
+    │   │   ├── test_esquema.py
     │   │   └── test_conexion.py
     │   │
     │   └── dominio/

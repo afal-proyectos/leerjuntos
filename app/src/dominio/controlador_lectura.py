@@ -60,7 +60,15 @@ class ControladorLectura:
         libro = self.repo_libros.obtener_libro_por_id(sesion.libro_id)
         if not libro:
             raise ValueError("El libro de esta sesión ya no está en tu biblioteca.")
-
+            # Las páginas no pueden superar el total del libro (se valida antes de tocar la sesión)
+        if sesion.pagina_inicio > libro.total_paginas:
+            raise ValueError(
+                f"La página inicial no puede superar el total del libro ({libro.total_paginas})."
+            )
+        if pagina_fin > libro.total_paginas:
+            raise ValueError(
+                f"La página final no puede superar el total del libro ({libro.total_paginas})."
+            )
         # Transición de estado en la entidad
         sesion.detener(pagina_fin)
 

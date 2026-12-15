@@ -25,7 +25,7 @@ class ServicioMetricasPersonal:
         horas_totales = round(minutos_totales / 60.0, 2)
 
         # Contar libros cuya última sesión registrada en el año llegó al 100% de páginas
-        libros_map = {l.id_libro: l for l in libros_usuario}
+
         libros_completados = 0
 
         for libro in libros_usuario:
@@ -35,7 +35,7 @@ class ServicioMetricasPersonal:
                 if s.libro_id == libro.id_libro and s.pagina_fin is not None
             ]
             if sesiones_libro:
-                max_pagina = max(s.pagina_fin for s in sesiones_libro if s.pagina_fin)
+                max_pagina = max(s.pagina_fin for s in sesiones_libro)
                 if max_pagina >= libro.total_paginas:
                     libros_completados += 1
 

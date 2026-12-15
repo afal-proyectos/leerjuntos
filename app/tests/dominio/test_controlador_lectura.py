@@ -2,6 +2,7 @@ import pytest
 from dominio.controlador_lectura import ControladorLectura
 from persistencia.memoria.libros import RepositorioLibrosMemoria
 from persistencia.memoria.sesiones import RepositorioSesionesMemoria
+from dominio.models_sesion import EstadoSesion
 
 
 def crear_controlador():
@@ -93,3 +94,36 @@ def test_las_sesiones_de_un_libro_borrado_dejan_de_verse():
 
     assert ctrl.repo_sesiones.obtener_sesiones(libro.id_libro) == []
     assert ctrl.repo_sesiones.obtener_sesiones_por_usuario("u1") == []
+
+
+def test_finalizar_rechaza_pagina_final_mayor_al_total():
+    ctrl = crear_controlador()
+    libro = ctrl.registrar_libro("u1", "Quijote", "Cervantes", "Novela", 200)
+    sesion = ctrl.iniciar_sesion_lectura(libro.id_libro, "u1", 0)
+
+    with pytest.raises(ValueError, match="200"):
+        ctrl.finalizar_y_guardar_sesion(sesion, 201)
+
+    assert sesion.estado == EstadoSesion.LEYENDO  # la sesión no se tocó
+    assert ctrl.repo_sesiones.obtener_sesiones(libro.id_libro) == []
+
+
+def test_finalizar_rechaza_pagina_inicial_mayor_al_total():
+    ctrl = crear_controlador()
+    libro = ctrl.registrar_libro("u1", "Quijote", "Cervantes", "Novela", 200)
+    sesion = ctrl.iniciar_sesion_lectura(libro.id_libro, "u1", 250)
+
+    with pytest.raises(ValueError, match="inicial"):
+        ctrl.finalizar_y_guardar_sesion(sesion, 260)
+
+    assert ctrl.repo_sesiones.obtener_sesiones(libro.id_libro) == []
+
+
+def test_finalizar_acepta_la_pagina_final_igual_al_total():
+    ctrl = crear_controlador()
+    libro = ctrl.registrar_libro("u1", "Quijote", "Cervantes", "Novela", 200)
+    sesion = ctrl.iniciar_sesion_lectura(libro.id_libro, "u1", 150)
+
+    ctrl.finalizar_y_guardar_sesion(sesion, 200)
+
+    assert len(ctrl.repo_sesiones.obtener_sesiones(libro.id_libro)) == 1

@@ -16,8 +16,13 @@ class ServicioSesionManual:
         self.repo_libros = repo_libros
 
     def agregar_sesion(
-        self, libro: Libro, usuario_id, pagina_inicio, pagina_fin, minutos
-    ):
+        self,
+        libro: Libro,
+        usuario_id: str,
+        pagina_inicio: int,
+        pagina_fin: int,
+        minutos: int,
+    ) -> tuple[bool, str, SesionLectura | None]:
         # --- El libro debe seguir en la biblioteca (no borrado) ---
         libro_actual = self.repo_libros.obtener_libro_por_id(libro.id_libro)
         if libro_actual is None:
