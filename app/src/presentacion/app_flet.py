@@ -15,7 +15,7 @@ from dominio.models_sesion import EstadoSesion
 from dominio.puertos.repositorio_usuarios import RepositorioUsuarios
 from dominio.servicio_gestor_grupo import GestorGrupos
 
-from presentacion.ui_comun import AZULHARRY, NARANJOHARRY, VERDEHARRY, boton
+from presentacion.ui_comun import AZULHARRY, BLANCO, NARANJOHARRY, VERDEHARRY, boton
 
 MAX_CARACTERES = 8
 
@@ -215,6 +215,43 @@ class ControladorUI:
         self.libro_activo = libro
         self.mensaje = ""
         return True
+
+    def avisar(self, mensaje: str) -> None:
+        """Aviso modal con un solo botón (sirve para cualquier vista)."""
+        self.mostrar_dialogo(
+            ft.AlertDialog(
+                modal=True,
+                bgcolor=BLANCO,
+                title=ft.Text(
+                    "Aviso",
+                    color=AZULHARRY,
+                    weight=ft.FontWeight.BOLD,
+                    text_align=ft.TextAlign.CENTER,
+                ),
+                content=ft.Text(mensaje, color=AZULHARRY),
+                actions=[
+                    boton(
+                        ft.Text("Entendido", color=AZULHARRY),
+                        lambda e: self.cerrar_dialogo(),
+                        bgcolor=NARANJOHARRY,
+                    )
+                ],
+            )
+        )
+
+    def puede_modificar_libros(self) -> bool:
+        """Con una sesión en curso (leyendo o en pausa) no se edita ni se elimina ningún libro."""
+        if self.sesion_activa:
+            self.avisar(
+                "Termina la sesión de lectura en curso antes de editar o eliminar libros."
+            )
+            return False
+        return True
+
+    def libro_editado(self, libro) -> None:
+        """Si el libro editado es el activo, el inicio pasa a mostrar los datos nuevos."""
+        if self.libro_activo and self.libro_activo.id_libro == libro.id_libro:
+            self.libro_activo = libro
 
     def pagina_sugerida(self) -> int:
         if not self.libro_activo:

@@ -127,3 +127,12 @@ def test_finalizar_acepta_la_pagina_final_igual_al_total():
     ctrl.finalizar_y_guardar_sesion(sesion, 200)
 
     assert len(ctrl.repo_sesiones.obtener_sesiones(libro.id_libro)) == 1
+
+
+def test_editar_libro_borrado_devuelve_false():
+    ctrl = crear_controlador()
+    libro = ctrl.registrar_libro("u1", "Quijote", "Cervantes", "Novela", 200)
+    ctrl.borrar_libro(libro.id_libro)
+
+    libro.titulo = "Don Quijote"
+    assert ctrl.editar_libro(libro) is False

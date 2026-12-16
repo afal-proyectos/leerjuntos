@@ -15,6 +15,16 @@ from presentacion.ui_comun import (
 FONDO = GRIS_BARRA
 
 
+def _boton_icono(icono, tooltip: str, on_click) -> ft.Container:
+    return ft.Container(
+        content=ft.IconButton(
+            icon=icono, icon_color=AZULHARRY, tooltip=tooltip, on_click=on_click
+        ),
+        bgcolor=NARANJOHARRY,
+        border_radius=8,
+    )
+
+
 def construir(ui) -> ft.Control:
     filas = [encabezado("Biblioteca", lambda e: ui.navegar("v01_inicio"))]
     resumen = ui.resumen_libros()
@@ -32,6 +42,10 @@ def construir(ui) -> ft.Control:
         def ver_estadisticas(e, libro=libro) -> None:
             ui.navegar("v03_estadistica_libro", libro=libro)
 
+        def editar(e, libro=libro) -> None:
+            if ui.puede_modificar_libros():
+                ui.abrir_dialogo("v17_editar_libro", libro=libro)
+
         contenido = ft.Column(
             [
                 texto(libro.autor, 12, color=AZULHARRY),
@@ -43,21 +57,20 @@ def construir(ui) -> ft.Control:
             ],
             spacing=4,
         )
-        boton_stats = ft.Container(
-            content=ft.IconButton(
-                icon=ft.Icons.SHOW_CHART,
-                icon_color=AZULHARRY,
-                tooltip="Estadísticas del libro",
-                on_click=ver_estadisticas,
-            ),
-            bgcolor=NARANJOHARRY,
-            border_radius=8,
+        acciones = ft.Column(
+            [
+                _boton_icono(ft.Icons.EDIT, "Editar libro", editar),
+                _boton_icono(
+                    ft.Icons.SHOW_CHART, "Estadísticas del libro", ver_estadisticas
+                ),
+            ],
+            spacing=6,
         )
         filas.append(
             ft.Row(
                 [
                     tarjeta(contenido, on_click=elegir, expand=True, bgcolor=BLANCO),
-                    boton_stats,
+                    acciones,
                 ],
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
             )
