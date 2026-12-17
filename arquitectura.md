@@ -1,11 +1,11 @@
 LeerJuntos/
 ├── arquitectura.md   #este archivo
-├── requeriments.txt		#para el cliente
-├── requeriments-dev.txt  #para el desarrollo
+├── requirements.txt		#para el cliente
+├── requirements-dev.txt  #para el desarrollo
 ├── READMI.md
 ├── .gitignore
 ├── .env 				#credenciales de supabase, ignorado por git
-├── .env.eaxample 		#se sube a github
+├── .env.example 		#se sube a github
 ├── .venv/
 │
 ├── data_esquema/     #los esquemas sql también son documentación, pero se apartan por temas de claridad y naturaleza de información
@@ -14,7 +14,7 @@ LeerJuntos/
 │
 ├── documentacion
 │   ├── 00_docuementos_complemenrarios/
-│   │      └── 01_prueba_humo_linux.md
+│   │   └── 01_prueba_humo_linux.md
 │   │
 │   ├── 01_primer_entregable/      #verisión inicial "Time Turner", proyecto académico
 │   │   ├── 01_backlog.md
@@ -129,7 +129,7 @@ LeerJuntos/
     │       ├── test_usuario.py
     │       ├── test_controlador_lectura.py
     │       ├── test_autenticacion.py
-    │       ├── test_libro.py
+    │       ├── test_sesion.py
     │       ├── test_manual.py
     │       ├── test_metricas_personal.py
     │       ├── test_proyecciones.py

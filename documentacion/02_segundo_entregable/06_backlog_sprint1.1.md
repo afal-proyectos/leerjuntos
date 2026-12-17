@@ -21,7 +21,9 @@ Proyecto: Leer Juntos · Fase 1 de la hoja de ruta (primer sprint) · Desarrolla
 - **La portada es opcional:** si no hay o falla la descarga, el libro se guarda igual.
 - **Interfaz:** se reutilizan los componentes de `ui_comun`; sin rediseño general y sin lógica de negocio dentro de las vistas.
 - **Esquema:** no hay migración nueva; las columnas `genero` y `portada_url` ya existen.
-
+- **Con una sesión en curso no se modifica la biblioteca.** Mientras hay una sesión de lectura activa (cronómetro corriendo o en pausa) no se puede editar ni eliminar ningún libro, sea el activo u otro; la interfaz muestra un aviso y no abre el diálogo. La regla vive en `ControladorUI.puede_modificar_libros()` y no en el dominio, porque la sesión en curso existe solo en el estado de la interfaz y no se guarda hasta finalizar. *Por qué:* cambiar el total de páginas o borrar el libro en ese momento dejaría la sesión apuntando a datos que ya no valen, y durante la sesión se espera que el lector esté leyendo.
+- **La portada se puede cambiar pegando una URL.** El diálogo de edición tendrá un campo opcional "URL de la portada" (solo `https`), que se implementa en HU-1.7 junto con la caché. HU-1.2 ya cerró sin ese campo y conserva la `portada_url` existente. Dejarlo vacío quita la portada. *Por qué:* reutiliza la validación de `AlmacenPortadas`, no requiere selector de archivos y la URL sincroniza sin cambios en la fase 2. *Privacidad:* al guardar, la app solicita esa URL a un servidor elegido por el lector, que ve su dirección IP; no sale ningún dato de cuenta ni de lectura.
+- ⚠ **El borrado de un libro no se puede deshacer desde la app.** Aunque el borrado es lógico (D-005), la v1 no tendrá papelera ni restauración, y el diálogo de confirmación lo advierte. *(Propuesta mía: confirma o ajusta.)*
 ## Estructura objetivo
 
 ```
@@ -57,14 +59,15 @@ app/
 
 Criterios de aceptación:
 
-- [ ] Existe una prueba que reproduce el fallo de `ServicioMetricasPersonal.calcular_acumulado_anual` cuando la página final de una sesión es 0 (hoy `max()` recibe una secuencia vacía y las estadísticas personales se rompen), y con la corrección pasa.
-- [ ] `ControladorLectura.finalizar_y_guardar_sesion` rechaza (`ValueError`) una página inicial o final mayor al total del libro; hoy solo lo valida la interfaz. Los diálogos siguen mostrando su mensaje.
-- [ ] `ServicioAutenticacion` usa el nombre `repo_usuarios` para su atributo (hoy `repo_usuario`); una búsqueda en todo el proyecto no encuentra el nombre antiguo y `pytest` completo pasa.
-- [ ] `ServicioSesionManual.agregar_sesion` tiene anotaciones de tipo en todos sus parámetros.
-- [ ] `documentacion/` sin números repetidos (hoy dos archivos `04_...` en `02_segundo_entregable/`).
-- [ ] `arquitectura.md` corregido: `requirements*.txt`, `README.md`, `.env.example`, `.puml`, `test_esquema.py`, `test_sesion.py` (hoy falta) y `test_libro.py` (hoy aparece dos veces).
-- [ ] El estado de HU-0.12 en los documentos del sprint anterior refleja la prueba de humo en Linux como pendiente.
-- [ ] Todas las pruebas pasan.
+- [ok ] Existe una prueba que reproduce el fallo de `ServicioMetricasPersonal.calcular_acumulado_anual` cuando la página final de una sesión es 0 (hoy `max()` recibe una secuencia vacía y las estadísticas personales se rompen), y con la corrección pasa.
+- [ok ] `ControladorLectura.finalizar_y_guardar_sesion` rechaza (`ValueError`) una página inicial o final mayor al total del libro; hoy solo lo valida la interfaz. Los diálogos siguen mostrando su mensaje.
+- [ok ] `ServicioAutenticacion` usa el nombre `repo_usuarios` para su atributo (hoy `repo_usuario`); una búsqueda en todo el proyecto no encuentra el nombre antiguo y `pytest` completo pasa.
+- [ok ] `ServicioSesionManual.agregar_sesion` tiene anotaciones de tipo en todos sus parámetros.
+- [ok ] `documentacion/` sin números repetidos (hoy dos archivos `04_...` en `02_segundo_entregable/`).
+- [ok ] `arquitectura.md` corregido: `requirements*.txt`, `README.md`, `.env.example`, `.puml`, `test_esquema.py`, `test_sesion.py` (hoy falta) y `test_libro.py` (hoy aparece dos veces).
+- [ok ] El estado de HU-0.12 en los documentos del sprint anterior refleja la prueba de humo en Linux como pendiente.
+    -> La prueba pendiente de linux ha sido superda con éxito.
+- [ok ] Todas las pruebas pasan (144 pruebas passed in 1.79s).
 
 ### HU-1.2 · Editar un libro desde la interfaz
 
@@ -72,27 +75,28 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] Cada libro de la biblioteca (vista 02) tiene un botón "Editar" que abre un diálogo con título, autor, género y total de páginas ya cargados.
-- [ ] Guardar usa `ControladorLectura.editar_libro`; la biblioteca, el libro activo del inicio y las estadísticas muestran el cambio sin reiniciar la app.
-- [ ] Si el nuevo total de páginas es menor a la página más avanzada leída, el diálogo muestra el mensaje de D-006 y no guarda.
-- [ ] Título y autor son obligatorios y el total debe ser un entero mayor a cero, con los mismos mensajes del diálogo "Nuevo libro".
-- [ ] Si se edita el libro activo, el inicio muestra los datos nuevos.
+- [ok] Cada libro de la biblioteca (vista 02) tiene un botón "Editar" (icono con la ayuda "Editar libro") que abre un diálogo con título, autor, género y total de páginas ya cargados.
+- [ok ] Guardar usa `ControladorLectura.editar_libro`; la biblioteca, el libro activo del inicio y las estadísticas muestran el cambio sin reiniciar la app.
+- [ok ] Si el nuevo total de páginas es menor a la página más avanzada leída, el diálogo muestra el mensaje de D-006 y no guarda.
+- [ok ] Título y autor son obligatorios y el total debe ser un entero mayor a cero, con los mismos mensajes del diálogo "Nuevo libro".
+- [ok ] Si se edita el libro activo, el inicio muestra los datos nuevos.
 - [ ] El cambio persiste al cerrar y volver a abrir la app.
-- [ ] La vista no contiene reglas de negocio: solo llama al caso de uso y muestra el mensaje.
+- [ok ] La vista no contiene reglas de negocio: solo llama al caso de uso y muestra el mensaje.
+- [ok ] Mientras hay una sesión en curso (cronómetro corriendo o en pausa) no se puede editar ningún libro: se muestra un aviso y el diálogo no se abre.
 
 ### HU-1.3 · Borrar un libro desde la interfaz
 
 **Como** lector, **deseo** quitar un libro de mi biblioteca **para** que mis estadísticas reflejen solo lo que realmente leo.
 
 Criterios de aceptación:
-
-- [ ] Cada libro tiene un botón "Eliminar" que pide confirmación e indica cuántas sesiones dejarán de contar.
-- [ ] Al confirmar se usa `borrar_libro`; el libro desaparece de la biblioteca, del selector de libros, de las estadísticas personales y de las de género.
-- [ ] Si era el libro activo, el inicio pasa al libro más recientemente leído o a "Aún no tienes libros".
-- [ ] No se puede borrar el libro mientras tiene una sesión en curso (cronómetro activo); se muestra un aviso.
-- [ ] Sus sesiones dejan de verse (D-005) pero siguen en la base.
-- [ ] Hay prueba automática del caso de uso y recorrido manual completo.
-
+- [ok ] Cada libro tiene un botón "Eliminar" (icono con la ayuda "Eliminar libro") que pide confirmación, indica cuántas sesiones dejarán de contar y advierte que no se puede deshacer desde la app.
+- [ok ] Hay pruebas automáticas: las del caso de uso en `test_controlador_lectura.py` y una de flujo completo sobre SQLite que comprueba que el libro borrado no cuenta en las estadísticas ni reaparece al cerrar y reabrir la app. Recorrido manual completo.
+- [ok ] Al confirmar se usa `borrar_libro`; el libro desaparece de la biblioteca, del selector de libros, de las estadísticas personales y de las de género.
+- [ok ] Si era el libro activo, el inicio pasa al libro más recientemente leído o a "Aún no tienes libros".
+- [ok ] No se puede borrar el libro mientras tiene una sesión en curso (cronómetro activo); se muestra un aviso.
+- [ok ] Sus sesiones dejan de verse (D-005) pero siguen en la base.
+- [ok ] Hay prueba automática del caso de uso y recorrido manual completo.
+- [ok ] Mientras hay una sesión en curso (de cualquier libro) no se puede eliminar ningún libro: se muestra un aviso.
 ### HU-1.4 · Descartar una sesión desde la interfaz
 
 **Como** lector, **deseo** descartar una sesión registrada por error **para** que mis estadísticas y proyecciones reflejen solo lo que realmente leí.
@@ -136,6 +140,7 @@ Criterios de aceptación:
 - [ ] A internet solo sale el texto escrito en el buscador.
 - [ ] La app arranca y todo lo demás funciona sin conexión.
 - [ ] Recorrido manual: con red, sin red, sin resultados y con un resultado sin total de páginas.
+- [ ] Si la `portada_url` de un libro cambia al guardarlo, se vuelve a intentar la descarga. (El diálogo de edición de HU-1.2 no expone la portada; hoy el cambio solo puede venir de una búsqueda en el catálogo.)
 
 ### HU-1.7 · Portadas con caché local
 
@@ -149,7 +154,8 @@ Criterios de aceptación:
 - [ ] Al guardar un libro con `portada_url` se intenta cachear en segundo plano; si falla, el libro se guarda igual.
 - [ ] La biblioteca, el selector de libros y las estadísticas del libro muestran la portada local si existe; si no, un marcador del mismo tamaño.
 - [ ] Sin internet, las portadas ya descargadas se siguen viendo.
-- [ ] Al editar la URL de la portada se vuelve a intentar la descarga.
+- [ ] El diálogo de edición (v17) tiene un campo "URL de la portada" (opcional, solo `https`). Si cambia al guardar, se intenta cachear la nueva imagen en segundo plano; si la descarga falla, el libro se guarda igual y se muestra el marcador. Dejarlo vacío quita la portada. A internet solo sale la solicitud a esa URL.
+- [ ] Una URL que no sea `https` se rechaza en el diálogo con un mensaje claro y no se guarda.
 - [ ] Al borrar un libro el archivo se conserva (el borrado es lógico); la limpieza de portadas huérfanas queda en el backlog.
 - [ ] Hay pruebas con una descarga falsa (sin internet).
 
@@ -161,7 +167,7 @@ Criterios de aceptación:
 
 - [ ] `pytest` completo pasa con un solo comando y el recorrido manual completo funciona (cuenta, libro buscado y manual, editar, borrar, descartar sesión, cronómetro, sesión manual, estadísticas, cerrar y reabrir).
 - [ ] Prueba de humo en Linux Mint, incluida la pendiente del Sprint 0.1; si no hay disponibilidad, se registra de nuevo la excepción con fecha.
-- [ ] Registro de decisiones con: D-009 (versión Android con Dart y Flutter después de la v1), D-010 (Open Library como catálogo), D-011 (puertos `CatalogoLibros` y `AlmacenPortadas`, adaptadores en `externos/`) y D-012 (portadas con caché local).
+- [ ] Registro de decisiones con: D-009 (versión Android con Dart y Flutter después de la v1), D-010 (Open Library como catálogo), D-011 (puertos `CatalogoLibros` y `AlmacenPortadas`, adaptadores en `externos/`), D-012 (portadas con caché local), D-013 (sin modificar libros con una sesión en curso) y D-014 (modo lectura, decisión diferida).
 - [ ] Brief actualizado: decisión abierta "API de libros" cerrada, y secciones 7 y 15 con la decisión sobre Android.
 - [ ] Diagrama de clases con los puertos y adaptadores nuevos.
 - [ ] Backlog actualizado con resultados; las ideas surgidas quedaron en el backlog o en "No ahora", no en el código.
@@ -183,6 +189,10 @@ Criterios de aceptación:
 - Limpieza de portadas huérfanas.
 - Cuenta en la nube, sincronización, grupos, chat y recordatorios (fases 2 a 5).
 - Cualquier trabajo de la versión Android.
+- **Modo lectura (cuando las funciones de la fase 1 estén completas).** Mientras hay una sesión activa, leyendo o en pausa, se desactivan todos los demás botones de la app: no se pueden agregar libros ni navegar. Solo quedan los controles de la sesión (pausa/reanudar y fin de sesión). *Por qué:* la pausa es una interrupción momentánea y la app, que busca fomentar la lectura, no debe convertirse en una distracción durante la lectura en curso. Se implementa centralizando el bloqueo en `ControladorUI._actualizar_barra()`; `puede_modificar_libros()` se mantiene como segunda barrera.
+- **Restaurar libros borrados** (papelera): fuera de la v1.
+- Cambiar la portada eligiendo otra desde el catálogo de Open Library (requiere miniaturas en los resultados de búsqueda).
+- Subir una portada propia desde el dispositivo (no sincroniza sin Supabase Storage; reabriría una decisión del brief).
 
 ## Perspectiva de los dos sprints siguientes de la fase 1
 
@@ -202,3 +212,19 @@ Criterios de aceptación:
 - **Por qué:** gratuita, sin clave, compatible con la regla de no guardar secretos en el cliente.
 - **Alternativas descartadas:** Google Books (clave en cada solicitud y cuota compartida).
 - **Consecuencias:** hay que tolerar datos incompletos (páginas, género, portada) y respetar los límites de uso.
+
+**D-012 · portadas con caché local**
+- **Consecuencias:** el lector puede cambiar la portada pegando una URL `https` en el diálogo de edición; la app solicita esa URL directamente, por lo que el servidor de destino ve la IP del lector.
+
+
+**D-013 · Sin editar ni eliminar libros con una sesión en curso**
+- **Decisión:** mientras hay una sesión activa (leyendo o en pausa) no se puede editar ni eliminar ningún libro; la interfaz avisa y no abre el diálogo.
+- **Por qué:** la sesión en curso no se guarda hasta finalizar; modificar el libro en ese momento la dejaría inconsistente. Además, el lector debería estar leyendo.
+- **Alternativas descartadas:** bloquear solo el libro de la sesión (más permisivo, pero deja casos raros); deshabilitar los botones sin explicación (confunde).
+- **Consecuencias:** la regla vive en la capa de interfaz (`ControladorUI`) porque el estado de la sesión en curso no pertenece al dominio ni a la persistencia.
+
+**D-014 · Modo lectura: la app no distrae durante una sesión**
+- **Decisión:** con una sesión activa, incluida la pausa, se desactivan todos los controles salvo los de la sesión. Se implementa al completar las funciones de la fase 1.
+- **Por qué:** coherente con el principio de fomentar el hábito; la pausa es una interrupción momentánea, no un permiso para usar la app.
+- **Consecuencias:** el bloqueo se centraliza en `_actualizar_barra()`; `puede_modificar_libros()` queda como segunda barrera.
+

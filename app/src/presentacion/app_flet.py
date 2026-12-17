@@ -253,6 +253,11 @@ class ControladorUI:
         if self.libro_activo and self.libro_activo.id_libro == libro.id_libro:
             self.libro_activo = libro
 
+    def libro_borrado(self, libro) -> None:
+        """Si el libro borrado era el activo, el inicio pasa al más recientemente leído."""
+        if self.libro_activo and self.libro_activo.id_libro == libro.id_libro:
+            self.libro_activo = self._libro_por_defecto()
+
     def pagina_sugerida(self) -> int:
         if not self.libro_activo:
             return 0

@@ -7,6 +7,7 @@ from presentacion.ui_comun import (
     BLANCO,
     GRIS_BARRA,
     NARANJOHARRY,
+    ROJO,
     encabezado,
     tarjeta,
     texto,
@@ -15,12 +16,14 @@ from presentacion.ui_comun import (
 FONDO = GRIS_BARRA
 
 
-def _boton_icono(icono, tooltip: str, on_click) -> ft.Container:
+def _boton_icono(
+    icono, tooltip: str, on_click, bgcolor=NARANJOHARRY, color=AZULHARRY
+) -> ft.Container:
     return ft.Container(
         content=ft.IconButton(
-            icon=icono, icon_color=AZULHARRY, tooltip=tooltip, on_click=on_click
+            icon=icono, icon_color=color, tooltip=tooltip, on_click=on_click
         ),
-        bgcolor=NARANJOHARRY,
+        bgcolor=bgcolor,
         border_radius=8,
     )
 
@@ -34,6 +37,7 @@ def construir(ui) -> ft.Control:
 
     for r in resumen:
         libro = r["libro"]
+        n_sesiones = len(r["sesiones"])
 
         def elegir(e, libro=libro) -> None:
             ui.seleccionar_libro(libro)
@@ -45,6 +49,10 @@ def construir(ui) -> ft.Control:
         def editar(e, libro=libro) -> None:
             if ui.puede_modificar_libros():
                 ui.abrir_dialogo("v17_editar_libro", libro=libro)
+
+        def eliminar(e, libro=libro, n=n_sesiones) -> None:
+            if ui.puede_modificar_libros():
+                ui.abrir_dialogo("v18_eliminar_libro", libro=libro, sesiones=n)
 
         contenido = ft.Column(
             [
@@ -63,6 +71,7 @@ def construir(ui) -> ft.Control:
                 _boton_icono(
                     ft.Icons.SHOW_CHART, "Estadísticas del libro", ver_estadisticas
                 ),
+                _boton_icono(ft.Icons.DELETE, "Eliminar libro", eliminar, ROJO, BLANCO),
             ],
             spacing=6,
         )

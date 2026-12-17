@@ -67,3 +67,30 @@ def test_cuenta_libro_y_sesiones_sobreviven_a_cerrar_y_abrir_la_app(tmp_path):
     )
     assert acumulado["total_sesiones_anual"] == 2
     assert acumulado["libros_terminados_anual"] == 0
+
+
+def test_libro_borrado_no_cuenta_en_estadisticas_ni_reaparece_al_reabrir(tmp_path):
+    db = str(tmp_path / "leerjuntos.db")
+    app = abrir_app(db)
+    app.auth.registrar_usuario("ana@correo.com", "Ana", "12345")
+    _, _, usuario = app.auth.iniciar_sesion("ana", "12345")
+    libro = app.ctrl.registrar_libro(
+        usuario.id_usuario, "Quijote", "Cervantes", "Novela", 200
+    )
+    exito, _, _ = app.manual.agregar_sesion(libro, usuario.id_usuario, 0, 50, 30)
+    assert exito is True
+
+    assert app.ctrl.borrar_libro(libro.id_libro) is True
+
+    # Se "cierra" la app y se vuelve a abrir sobre el mismo archivo
+    app = abrir_app(db)
+    _, _, usuario = app.auth.iniciar_sesion("ana", "12345")
+    libros = app.ctrl.obtener_biblioteca(usuario.id_usuario)
+    sesiones = app.repo_sesiones.obtener_sesiones_por_usuario(usuario.id_usuario)
+    assert libros == []
+    assert sesiones == []
+
+    acumulado = ServicioMetricasPersonal.calcular_acumulado_anual(
+        sesiones, libros, datetime.now(UTC).year
+    )
+    assert acumulado["total_sesiones_anual"] == 0
