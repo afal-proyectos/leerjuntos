@@ -146,9 +146,9 @@ class ControladorUI:
         if hasattr(self.page, "pop_dialog"):  # Flet 1.x
             try:
                 self.page.pop_dialog()
-            except Exception as e:
-                print(f"No se a cerrado el dialogo{e}")
-        else:
+            except Exception as e:  # noqa: BLE001
+                print(f"No se ha cerrado el diálogo: {e}")
+        else:  # atención a estas lineas 151-513
             dialogo.open = False
             self.page.update()
 
@@ -243,7 +243,8 @@ class ControladorUI:
         """Con una sesión en curso (leyendo o en pausa) no se edita ni se elimina ningún libro."""
         if self.sesion_activa:
             self.avisar(
-                "Termina la sesión de lectura en curso antes de editar o eliminar libros."
+                "Termina la sesión de lectura en curso antes de editar o eliminar "
+                "libros o sesiones."
             )
             return False
         return True
@@ -348,7 +349,11 @@ class ControladorUI:
                     try:
                         cb()
                         ultimo = actual
-                    except Exception:
-                        pass  # el control ya no está en pantalla
+                    except (AttributeError, RuntimeError):
+                        # El control o la página ya no están disponibles
+                        pass
+                    except Exception:  # noqa: BLE001, S110
+                        # Otras excepciones no deben matar el hilo del cronómetro
+                        pass
             # time.sleep(0.5)
             parar.wait(0.2)

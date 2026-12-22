@@ -21,11 +21,10 @@ Proyecto: Leer Juntos · Fase 1 de la hoja de ruta (primer sprint) · Desarrolla
 - **La portada es opcional:** si no hay o falla la descarga, el libro se guarda igual.
 - **Interfaz:** se reutilizan los componentes de `ui_comun`; sin rediseño general y sin lógica de negocio dentro de las vistas.
 - **Esquema:** no hay migración nueva; las columnas `genero` y `portada_url` ya existen.
-- **Con una sesión en curso no se modifica la biblioteca.** Mientras hay una sesión de lectura activa (cronómetro corriendo o en pausa) no se puede editar ni eliminar ningún libro, sea el activo u otro; la interfaz muestra un aviso y no abre el diálogo. La regla vive en `ControladorUI.puede_modificar_libros()` y no en el dominio, porque la sesión en curso existe solo en el estado de la interfaz y no se guarda hasta finalizar. *Por qué:* cambiar el total de páginas o borrar el libro en ese momento dejaría la sesión apuntando a datos que ya no valen, y durante la sesión se espera que el lector esté leyendo.
+- **Con una sesión en curso no se modifica la biblioteca.** Mientras hay una sesión de lectura activa (cronómetro corriendo o en pausa) no se puede editar ni eliminar ningún libro ni descartar ninguna sesión, sea el activo u otro; la interfaz muestra un aviso y no abre el diálogo. La regla vive en `ControladorUI.puede_modificar_libros()` y no en el dominio, porque la sesión en curso existe solo en el estado de la interfaz y no se guarda hasta finalizar. *Por qué:* cambiar el total de páginas o borrar el libro en ese momento dejaría la sesión apuntando a datos que ya no valen, y durante la sesión se espera que el lector esté leyendo.
 - **La portada se puede cambiar pegando una URL.** El diálogo de edición tendrá un campo opcional "URL de la portada" (solo `https`), que se implementa en HU-1.7 junto con la caché. HU-1.2 ya cerró sin ese campo y conserva la `portada_url` existente. Dejarlo vacío quita la portada. *Por qué:* reutiliza la validación de `AlmacenPortadas`, no requiere selector de archivos y la URL sincroniza sin cambios en la fase 2. *Privacidad:* al guardar, la app solicita esa URL a un servidor elegido por el lector, que ve su dirección IP; no sale ningún dato de cuenta ni de lectura.
 - ⚠ **El borrado de un libro no se puede deshacer desde la app.** Aunque el borrado es lógico (D-005), la v1 no tendrá papelera ni restauración, y el diálogo de confirmación lo advierte. *(Propuesta mía: confirma o ajusta.)*
 ## Estructura objetivo
-
 ```
 app/
   data/
@@ -103,12 +102,12 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] En la tabla de sesiones de las estadísticas de **mis** libros cada fila tiene "Descartar", con confirmación que muestra fecha y páginas de la sesión.
-- [ ] Usa `descartar_sesion`; las estadísticas, el porcentaje de la biblioteca y la página sugerida al iniciar una sesión se actualizan.
-- [ ] El botón **no** aparece al ver el libro de otro miembro del grupo (vista 08): solo el dueño descarta.
-- [ ] No se puede descartar una sesión en curso (aún no guardada).
-- [ ] El cambio persiste al cerrar y volver a abrir la app.
-
+- [ok ] En la tabla de sesiones de las estadísticas de **mis** libros cada fila tiene "Descartar", con confirmación que muestra fecha y páginas de la sesión.
+- [ok ] Usa `descartar_sesion`; las estadísticas, el porcentaje de la biblioteca y la página sugerida al iniciar una sesión se actualizan.
+- [ok ] El botón **no** aparece al ver el libro de otro miembro del grupo (vista 08): solo el dueño descarta.
+- [ok ] No se puede descartar una sesión en curso (aún no guardada).
+- [ok ] El cambio persiste al cerrar y volver a abrir la app.
+- [ok ] Mientras hay una sesión en curso (de cualquier libro) no se puede descartar ninguna sesión: se muestra un aviso.
 ### HU-1.5 · Puerto de catálogo y adaptador de Open Library
 
 **Como** desarrollador, **deseo** un puerto de catálogo de libros con un adaptador de Open Library **para** completar los datos de un libro desde una fuente externa sin acoplar el dominio a internet.
@@ -217,8 +216,8 @@ Criterios de aceptación:
 - **Consecuencias:** el lector puede cambiar la portada pegando una URL `https` en el diálogo de edición; la app solicita esa URL directamente, por lo que el servidor de destino ve la IP del lector.
 
 
-**D-013 · Sin editar ni eliminar libros con una sesión en curso**
-- **Decisión:** mientras hay una sesión activa (leyendo o en pausa) no se puede editar ni eliminar ningún libro; la interfaz avisa y no abre el diálogo.
+**D-013 · Sin editar ni eliminar libros, ni descartar sesiones, con una sesión en curso**
+- **Decisión:** mientras hay una sesión activa (leyendo o en pausa) no se puede editar ni eliminar ningún libro, ni descartar ninguna sesión; la interfaz avisa y no abre el diálogo.
 - **Por qué:** la sesión en curso no se guarda hasta finalizar; modificar el libro en ese momento la dejaría inconsistente. Además, el lector debería estar leyendo.
 - **Alternativas descartadas:** bloquear solo el libro de la sesión (más permisivo, pero deja casos raros); deshabilitar los botones sin explicación (confunde).
 - **Consecuencias:** la regla vive en la capa de interfaz (`ControladorUI`) porque el estado de la sesión en curso no pertenece al dominio ni a la persistencia.

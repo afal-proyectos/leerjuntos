@@ -117,8 +117,15 @@ def encabezado(titulo: str, on_volver) -> ft.Row:
 
 
 def fmt_minutos(minutos: float) -> str:
-    total = int(round(minutos))
+    total = round(minutos)
     horas, mins = divmod(total, 60)
     if horas:
         return f"{horas} h {mins} min"
     return f"{round(minutos, 1)} min"
+
+
+def fmt_fecha_hora(fecha) -> str:
+    """datetime con zona -> 'dd-mm-aaaa hh:mm' en la hora local del equipo; '—' si no hay."""
+    if fecha is None:
+        return "—"
+    return fecha.astimezone().strftime("%d-%m-%Y %H:%M")

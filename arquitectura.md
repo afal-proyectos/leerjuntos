@@ -111,6 +111,9 @@ LeerJuntos/
     │       ├── v14_crear_grupos.py
     │       ├── v15_unirse_grupos.py
     │       ├── v16_sesion_manual.py
+    │       ├── v17_editar_libro.py
+    │       ├── v18_eliminar_libro.py
+    │       ├── v19_descartar_sesion.py
     │       ├── estadisticas.py
     │       └── ui_comun.py
     │       

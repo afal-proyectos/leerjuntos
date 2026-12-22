@@ -94,3 +94,26 @@ def test_libro_borrado_no_cuenta_en_estadisticas_ni_reaparece_al_reabrir(tmp_pat
         sesiones, libros, datetime.now(UTC).year
     )
     assert acumulado["total_sesiones_anual"] == 0
+
+
+def test_sesion_descartada_no_cuenta_ni_reaparece_al_reabrir(tmp_path):
+    db = str(tmp_path / "leerjuntos.db")
+    app = abrir_app(db)
+    app.auth.registrar_usuario("ana@correo.com", "Ana", "12345")
+    _, _, usuario = app.auth.iniciar_sesion("ana", "12345")
+    libro = app.ctrl.registrar_libro(
+        usuario.id_usuario, "Quijote", "Cervantes", "Novela", 200
+    )
+    _, _, s1 = app.manual.agregar_sesion(libro, usuario.id_usuario, 0, 50, 30)
+    _, _, s2 = app.manual.agregar_sesion(libro, usuario.id_usuario, 50, 80, 20)
+
+    assert app.ctrl.descartar_sesion(s2.id_sesion) is True
+
+    # Se "cierra" la app y se vuelve a abrir sobre el mismo archivo
+    app = abrir_app(db)
+    _, _, usuario = app.auth.iniciar_sesion("ana", "12345")
+    libros = app.ctrl.obtener_biblioteca(usuario.id_usuario)
+    sesiones = app.repo_sesiones.obtener_sesiones(libros[0].id_libro)
+
+    assert [s.id_sesion for s in sesiones] == [s1.id_sesion]
+    assert max(s.pagina_fin for s in sesiones) == 50  # base de la página sugerida

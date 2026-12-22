@@ -21,6 +21,7 @@ from presentacion.ui_comun import (
     AZULHARRY,
     BLANCO,
     GRIS_BARRA,
+    ROJO,
     encabezado,
     fmt_minutos,
     tarjeta,
@@ -98,25 +99,44 @@ def _imagen(png_b64: str) -> ft.Image:
 # -------------------------Nueva info-----------------------------------
 
 
-def _tabla_sesiones(sesiones) -> ft.Control:
-    """Tarjeta con la tabla de sesiones del libro y una fila de totales."""
+def _tabla_sesiones(ui, sesiones, descartable: bool = False) -> ft.Control:
+    """Tarjeta con la tabla de sesiones del libro y una fila de totales.
+    Con `descartable` agrega una columna con el botón para descartar cada sesión."""
     ordenadas = sorted(
         sesiones,
         key=lambda s: s.inicio_utc or datetime.min.replace(tzinfo=UTC),
     )
-    # (flex, alineación) por columna: N°, Día, Hora, Duración, Págs
-    anchos = [1, 3, 2, 3, 2]
+    # flex por columna: N°, Día, Hora, Duración, Págs (+ acción)
+    anchos = [1, 3, 2, 3, 2] + ([1] if descartable else [])
 
-    def fila(celdas, negrita=False) -> ft.Row:
+    def fila(celdas, negrita=False, accion=None) -> ft.Row:
+        celdas = list(celdas)
+        if descartable:
+            celdas.append(accion if accion is not None else "")
+        controles = []
+        for c, w in zip(celdas, anchos):
+            contenido = (
+                c
+                if isinstance(c, ft.Control)
+                else texto(str(c), 12, negrita=negrita, color=AZULHARRY)
+            )
+            controles.append(ft.Container(content=contenido, expand=w))
         return ft.Row(
-            [
-                ft.Container(
-                    content=texto(str(c), 12, negrita=negrita, color=AZULHARRY),
-                    expand=w,
-                )
-                for c, w in zip(celdas, anchos)
-            ],
-            spacing=4,
+            controles, spacing=4, vertical_alignment=ft.CrossAxisAlignment.CENTER
+        )
+
+    def boton_descartar(sesion) -> ft.IconButton:
+        def al_pulsar(e) -> None:
+            if ui.puede_modificar_libros():
+                ui.abrir_dialogo("v19_descartar_sesion", sesion=sesion)
+
+        return ft.IconButton(
+            icon=ft.Icons.DELETE,
+            icon_color=ROJO,
+            icon_size=18,
+            padding=0,
+            tooltip="Descartar sesión",
+            on_click=al_pulsar,
         )
 
     filas = [
@@ -142,7 +162,8 @@ def _tabla_sesiones(sesiones) -> ft.Control:
                     local.strftime("%H:%M") if local else "—",
                     fmt_minutos(minutos),
                     paginas,
-                ]
+                ],
+                accion=boton_descartar(s) if descartable else None,
             )
         )
 
@@ -228,7 +249,7 @@ def _tarjeta_proyeccion(ppm: float, paginas_faltantes: int) -> ft.Control:
 
 
 def contenido_estadistica_libro(
-    ui, libro, on_volver, subtitulo: str = ""
+    ui, libro, on_volver, subtitulo: str = "", descartable: bool = False
 ) -> ft.Control:
     sesiones = [
         s
@@ -325,7 +346,7 @@ def contenido_estadistica_libro(
             *filas_tarjetas,
             texto("Estimar proyección", 18, negrita=True, color=AZULHARRY),
             _tarjeta_proyeccion(ppm, paginas_faltantes),
-            _tabla_sesiones(sesiones),
+            _tabla_sesiones(ui, sesiones, descartable),
         ],
         spacing=12,
     )
