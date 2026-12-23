@@ -1,3 +1,8 @@
+LeerJuntos
+
+Desarrollo de una app windown para el fomento lector.
+LeerJuntos busca crear grupos de lecturas en comunidad.
+
 pip freeze > requirements.txt               #Crear librerias ----> Esto solo lo hace quien programa
 
 deactivate                                  #desactivar entorno virtual

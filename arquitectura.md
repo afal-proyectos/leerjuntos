@@ -44,16 +44,23 @@ LeerJuntos/
     │   └── miembros.json
     │    
     ├── src/
+    │   ├── externos/
+    │   │   ├── __init__.py
+    │   │   ├── catalogo_memoria.py           
+    │   │   └── open_library.py
+    │   │             
     │   ├── dominio/         # Capa de Dominio (Modelos y Lógica)
     │   │   ├── puertos/
     │   │   │    ├── __init__.py 
-    │   │   │	  ├── repositorio_grupos.py
+    │   │   │	 ├── catalogo_libros.py    
+    │   │   │	 ├── repositorio_grupos.py
     │   │   │    ├── repositorio_libros.py
     │   │   │    ├── repositorio_mensajes.py
     │   │   │    ├── repositorio_sesiones.py           
     │   │   │    └── repositorio_usuarios.py                
     │   │   │    
     │   │   ├── __init__.py
+    │   │   ├── models_datos_libro.py
     │   │   ├── models_miembro.py
     │   │   ├── models_grupo.py
     │   │   ├── models_mensaje.py
@@ -80,6 +87,7 @@ LeerJuntos/
     │   │   ├── sqlite/  
     │   │   │   ├── migraciones/
     │   │   │   │   └── 001_esquema_inicial.sql   #Esquema Sqlite3
+    │   │   │   │
     │   │   │   ├── __init__.py
     │   │   │   ├── usuarios.py
     │   │   │   ├── sesiones.py
@@ -118,6 +126,15 @@ LeerJuntos/
     │       └── ui_comun.py
     │       
     ├── tests/
+    │   ├── fixtures/
+    │   │   ├── open_library_cien_anos_de_soledad_garcia_marquez.json
+    │   │   ├── open_library_the_hobbit_tolkien.json
+    │   │   └── open_library_tratado_de_lectura_veloz.json           
+    │   │    
+    │   ├── externos/
+    │   │   ├── test_catalogo_memoria.py    
+    │   │   └── test_open_library.py
+    │   │
     │   ├── persistencia/
     │   │   ├── test_flujo_completo_sqlite.py
     │   │   ├── conftest.py                  # fixtures compartidas (memoria y SQLite)
@@ -137,6 +154,9 @@ LeerJuntos/
     │       ├── test_metricas_personal.py
     │       ├── test_proyecciones.py
     │       └── test_libro.py    
+    │
+    ├── scripts/
+    │       └── spike_open_library.py     
     │
     ├── pytest.ini    			# Tests
     └── main.py                 # Punto de entrada de la aplicación [actualizado en HU 0.11]

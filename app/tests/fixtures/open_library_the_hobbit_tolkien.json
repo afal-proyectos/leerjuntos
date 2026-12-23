@@ -1,0 +1,104 @@
+{
+  "numFound": 214,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 214,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "the hobbit tolkien",
+  "offset": null,
+  "docs": [
+    {
+      "author_name": [
+        "J.R.R. Tolkien"
+      ],
+      "cover_i": 14627509,
+      "key": "/works/OL27482W",
+      "number_of_pages_median": 310,
+      "title": "The Hobbit"
+    },
+    {
+      "author_name": [
+        "J.R.R. Tolkien"
+      ],
+      "cover_i": 255844,
+      "key": "/works/OL14926019W",
+      "number_of_pages_median": 1653,
+      "title": "The Hobbit & The Lord of the Rings [collection/set]"
+    },
+    {
+      "author_name": [
+        "Charles Dixon",
+        "Sean Deming",
+        "J.R.R. Tolkien"
+      ],
+      "cover_i": 8406766,
+      "key": "/works/OL219602W",
+      "number_of_pages_median": 144,
+      "title": "The Hobbit"
+    },
+    {
+      "author_name": [
+        "J.R.R. Tolkien"
+      ],
+      "cover_i": 14625765,
+      "key": "/works/OL27448W",
+      "number_of_pages_median": 1193,
+      "title": "The Lord of the Rings"
+    },
+    {
+      "author_name": [
+        "J.R.R. Tolkien"
+      ],
+      "cover_i": 14627060,
+      "key": "/works/OL27513W",
+      "number_of_pages_median": 492,
+      "title": "The Fellowship of the Ring"
+    },
+    {
+      "author_name": [
+        "J.R.R. Tolkien",
+        "Christopher Tolkien"
+      ],
+      "cover_i": 14627042,
+      "key": "/works/OL27495W",
+      "number_of_pages_median": 423,
+      "title": "The Silmarillion"
+    },
+    {
+      "author_name": [
+        "J.R.R. Tolkien"
+      ],
+      "cover_i": 14627564,
+      "key": "/works/OL27479W",
+      "number_of_pages_median": 435,
+      "title": "The Two Towers"
+    },
+    {
+      "author_name": [
+        "J.R.R. Tolkien"
+      ],
+      "cover_i": 14627062,
+      "key": "/works/OL27455W",
+      "number_of_pages_median": 502,
+      "title": "The Return of the King"
+    },
+    {
+      "author_name": [
+        "Patsey Gray"
+      ],
+      "cover_i": 6978417,
+      "key": "/works/OL16059606W",
+      "number_of_pages_median": 87,
+      "title": "J.R.R. Tolkien's The hobbit"
+    },
+    {
+      "author_name": [
+        "J.R.R. Tolkien"
+      ],
+      "cover_i": 7880311,
+      "key": "/works/OL27506W",
+      "number_of_pages_median": 32,
+      "title": "Bilbo's Last Song (At the Grey Havens)"
+    }
+  ]
+}

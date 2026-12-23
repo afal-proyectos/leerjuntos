@@ -114,15 +114,16 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] **Primer paso (spike):** consulta real con tres libros (uno popular, uno en español, uno sin portada); las respuestas se guardan en `tests/fixtures/` y se anota qué campos vienen siempre y cuáles faltan (páginas, género, portada).
-- [ ] Existe `dominio/puertos/catalogo_libros.py` con `buscar(texto)`, que devuelve una lista de `DatosLibro` (vacía si no hay resultados) o lanza `CatalogoNoDisponible` si no hay conexión o el servicio falla. Tiene docstring con su contrato.
-- [ ] `DatosLibro` es un objeto de valor inmutable del dominio: título, autor, género (opcional), total de páginas (opcional), URL de portada (opcional) e identificador externo. No importa librerías de terceros.
-- [ ] `externos/open_library.py` usa `urllib` (sin dependencias nuevas), envía `User-Agent` con el nombre de la app y el contacto, tiene tiempo de espera, pide a lo más 10 resultados y solo los campos necesarios.
-- [ ] Hay a lo más una solicitud por acción del lector; respeta el límite de 1 por segundo.
-- [ ] Los campos faltantes en la respuesta no rompen nada: quedan vacíos o en `None`.
-- [ ] Sin red, tiempo agotado, respuesta con JSON inválido o código HTTP distinto de 200 producen `CatalogoNoDisponible` con un mensaje legible; ninguna excepción cruda llega a la interfaz.
-- [ ] Las pruebas no usan internet: el adaptador recibe por constructor la función que hace la solicitud y se prueba con los archivos de `tests/fixtures/`. Existe un catálogo en memoria para probar servicios e interfaz.
-- [ ] Una búsqueda de `import` en `dominio/` no muestra `urllib`, `http` ni `externos`.
+- [ok ] **Primer paso (spike):** consulta real con tres libros (uno popular, uno en español, uno sin portada); las respuestas se guardan en `tests/fixtures/` y se anota qué campos vienen siempre y cuáles faltan (páginas, género, portada).
+- [ok ] Existe `dominio/puertos/catalogo_libros.py` con `buscar(texto)`, que devuelve una lista de `DatosLibro` (vacía si no hay resultados) o lanza `CatalogoNoDisponible` si no hay conexión o el servicio falla. Tiene docstring con su contrato.
+
+- [ok ] `DatosLibro` es un objeto de valor inmutable del dominio: título, autor, género (opcional; el adaptador de Open Library no lo completa, ver D-010), total de páginas (opcional), URL de portada (opcional) e identificador externo. No importa librerías de terceros.
+- [ok ] `externos/open_library.py` usa `urllib` (sin dependencias nuevas), envía `User-Agent` con el nombre de la app y el contacto, tiene tiempo de espera, pide a lo más 10 resultados y solo los campos necesarios.
+- [ok ] Hay a lo más una solicitud por acción del lector; respeta el límite de 1 por segundo.
+- [ok ] Los campos faltantes en la respuesta no rompen nada: quedan vacíos o en `None`.
+- [ok ] Sin red, tiempo agotado, respuesta con JSON inválido o código HTTP distinto de 200 producen `CatalogoNoDisponible` con un mensaje legible; ninguna excepción cruda llega a la interfaz.
+- [ok ] Las pruebas no usan internet: el adaptador recibe por constructor la función que hace la solicitud y se prueba con los archivos de `tests/fixtures/`. Existe un catálogo en memoria para probar servicios e interfaz.
+- [ok ] Una búsqueda de `import` en `dominio/` no muestra `urllib`, `http` ni `externos`.
 
 ### HU-1.6 · Agregar un libro buscándolo
 
@@ -133,7 +134,7 @@ Criterios de aceptación:
 - [ ] El diálogo "Nuevo libro" tiene un campo de búsqueda y un botón "Buscar"; **ingresar los datos a mano sigue disponible** sin usar la búsqueda.
 - [ ] La búsqueda corre en segundo plano con un indicador de carga; la ventana no se congela y el botón queda deshabilitado mientras busca.
 - [ ] Se muestran hasta 10 resultados con título, autor y total de páginas si lo hay.
-- [ ] Elegir un resultado precarga el formulario (título, autor, género, total de páginas y portada), todo editable antes de guardar; si falta el total de páginas, el formulario lo pide.
+- [ ] Elegir un resultado precarga el formulario (título, autor, total de páginas y portada), todo editable antes de guardar; el género lo escribe el lector. Si falta el autor o el total de páginas, el formulario los pide.
 - [ ] Sin internet o con un error del servicio se muestra un mensaje claro ("No se pudo consultar el catálogo; puedes ingresar el libro a mano") y el formulario manual funciona.
 - [ ] Una búsqueda sin resultados lo informa.
 - [ ] A internet solo sale el texto escrito en el buscador.
@@ -210,8 +211,7 @@ Criterios de aceptación:
 - **Decisión:** el catálogo externo es Open Library, accedido con `urllib` e identificando la app con `User-Agent`.
 - **Por qué:** gratuita, sin clave, compatible con la regla de no guardar secretos en el cliente.
 - **Alternativas descartadas:** Google Books (clave en cada solicitud y cuota compartida).
-- **Consecuencias:** hay que tolerar datos incompletos (páginas, género, portada) y respetar los límites de uso.
-
+- **Consecuencias:** Open Library no entrega un género fiable: su campo `subject` mezcla series, personajes, lugares e idiomas, y precargarlo ensuciaría las estadísticas por género. El género no se precarga y lo escribe el lector. Tampoco se pide `subject`, para enviar y recibir solo lo necesario.
 **D-012 · portadas con caché local**
 - **Consecuencias:** el lector puede cambiar la portada pegando una URL `https` en el diálogo de edición; la app solicita esa URL directamente, por lo que el servidor de destino ve la IP del lector.
 

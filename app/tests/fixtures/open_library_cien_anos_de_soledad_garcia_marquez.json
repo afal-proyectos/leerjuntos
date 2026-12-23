@@ -1,0 +1,92 @@
+{
+  "numFound": 139,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 139,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "cien años de soledad garcía márquez",
+  "offset": null,
+  "docs": [
+    {
+      "author_name": [
+        "Gabriel García Márquez"
+      ],
+      "cover_i": 12627383,
+      "key": "/works/OL274505W",
+      "number_of_pages_median": 432,
+      "title": "Cien años de soledad"
+    },
+    {
+      "author_name": [
+        "Juan Manuel García Ramos"
+      ],
+      "cover_i": 4104330,
+      "key": "/works/OL2454505W",
+      "number_of_pages_median": 107,
+      "title": "Cien años de soledad [de] Gabriel García Márquez"
+    },
+    {
+      "author_name": [
+        "Francisco E. Porrata"
+      ],
+      "key": "/works/OL7030766W",
+      "number_of_pages_median": 398,
+      "title": "Explicacion de Cien años de soledad, Garcia Marquez"
+    },
+    {
+      "author_name": [
+        "Francisco E. Porrata",
+        "Fausto Avendaño"
+      ],
+      "key": "/works/OL37347772W",
+      "number_of_pages_median": 398,
+      "title": "Explicación de Cien años de soledad, García Márquez"
+    },
+    {
+      "author_name": [
+        "Francisco E Porrata"
+      ],
+      "key": "/works/OL11110238W",
+      "number_of_pages_median": 398,
+      "title": "Explicacion de Cien años de soledad, García Márquez"
+    },
+    {
+      "author_name": [
+        "Gabriel García Márquez"
+      ],
+      "cover_i": 15631297,
+      "key": "/works/OL43144891W",
+      "number_of_pages_median": 378,
+      "title": "Cien Años De Soledad"
+    },
+    {
+      "key": "/works/OL21086283M",
+      "title": "Explicación de Cien años de soledad, García Márquez incluye una extensa bibliografía sobre el autor"
+    },
+    {
+      "author_name": [
+        "Gustavo Reyes"
+      ],
+      "key": "/works/OL13592321W",
+      "number_of_pages_median": 54,
+      "title": "Cien años de soledad, Gabriel García Márquez"
+    },
+    {
+      "author_name": [
+        "Gabriel García Márquez"
+      ],
+      "cover_i": 13215914,
+      "key": "/works/OL25917022W",
+      "title": "Cien años de Soledad. Edición Conmemorativa de la RAE / One Hundred Years of Sol Itude. Conmemorative Edition"
+    },
+    {
+      "author_name": [
+        "Josefina Ludmer"
+      ],
+      "cover_i": 9886522,
+      "key": "/works/OL17994053W",
+      "number_of_pages_median": 151,
+      "title": "Cien años de soledad"
+    }
+  ]
+}
