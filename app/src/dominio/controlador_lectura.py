@@ -25,6 +25,7 @@ class ControladorLectura:
         autor: str,
         genero: str,
         total_paginas: int,
+        portada_url: str = "",
     ) -> Libro:
         libro = Libro(
             usuario_id=usuario_id,
@@ -32,6 +33,7 @@ class ControladorLectura:
             autor=autor,
             genero=genero,
             total_paginas=total_paginas,
+            portada_url=portada_url,
         )
         self.repo_libros.guardar_libro(libro)
         return libro

@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 import flet as ft
 from dominio.controlador_lectura import ControladorLectura
 from dominio.models_sesion import EstadoSesion
+from dominio.puertos.catalogo_libros import CatalogoLibros
 from dominio.puertos.repositorio_usuarios import RepositorioUsuarios
 from dominio.servicio_gestor_grupo import GestorGrupos
 
@@ -30,6 +31,7 @@ class ControladorUI:
         servicio_auth,
         gestor_grupos: GestorGrupos,
         repo_usuarios: RepositorioUsuarios,
+        catalogo: CatalogoLibros,
     ):
 
         self.controlador = controlador
@@ -37,6 +39,7 @@ class ControladorUI:
         self.servicio_auth = servicio_auth
         self.gestor_grupos = gestor_grupos  # GestorGrupos (dominio); None = sin grupos
         self.repo_usuarios = repo_usuarios
+        self.catalogo = catalogo
         # Estado
         self.usuario: dict | None = None
         self.libro_activo = None

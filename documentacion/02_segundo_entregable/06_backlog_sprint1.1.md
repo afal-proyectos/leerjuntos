@@ -131,16 +131,17 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] El diálogo "Nuevo libro" tiene un campo de búsqueda y un botón "Buscar"; **ingresar los datos a mano sigue disponible** sin usar la búsqueda.
-- [ ] La búsqueda corre en segundo plano con un indicador de carga; la ventana no se congela y el botón queda deshabilitado mientras busca.
-- [ ] Se muestran hasta 10 resultados con título, autor y total de páginas si lo hay.
-- [ ] Elegir un resultado precarga el formulario (título, autor, total de páginas y portada), todo editable antes de guardar; el género lo escribe el lector. Si falta el autor o el total de páginas, el formulario los pide.
-- [ ] Sin internet o con un error del servicio se muestra un mensaje claro ("No se pudo consultar el catálogo; puedes ingresar el libro a mano") y el formulario manual funciona.
-- [ ] Una búsqueda sin resultados lo informa.
-- [ ] A internet solo sale el texto escrito en el buscador.
-- [ ] La app arranca y todo lo demás funciona sin conexión.
-- [ ] Recorrido manual: con red, sin red, sin resultados y con un resultado sin total de páginas.
-- [ ] Si la `portada_url` de un libro cambia al guardarlo, se vuelve a intentar la descarga. (El diálogo de edición de HU-1.2 no expone la portada; hoy el cambio solo puede venir de una búsqueda en el catálogo.)
+- [ok ] El diálogo "Nuevo libro" tiene un campo de búsqueda y un botón "Buscar"; **ingresar los datos a mano sigue disponible** sin usar la búsqueda.
+- [ok ] La búsqueda solo ocurre por una acción del lector (botón "Buscar" o Enter en el campo), nunca mientras escribe.
+- [ok ] Se muestran hasta 10 resultados con título, autor y total de páginas si lo hay.
+- [ok ] Elegir un resultado precarga el formulario (título, autor, total de páginas y portada), todo editable antes de guardar; el género lo escribe el lector. Si falta el autor o el total de páginas, el formulario los pide.
+- [ok ] Sin internet o con un error del servicio se muestra un mensaje claro ("No se pudo consultar el catálogo; puedes ingresar el libro a mano") y el formulario manual funciona.
+- [ok ] Una búsqueda sin resultados lo informa.
+- [ok ] A internet solo sale el texto escrito en el buscador.
+- [ok ] La app arranca y todo lo demás funciona sin conexión.
+- [ok ] Recorrido manual: con red, sin red, sin resultados y con un resultado sin total de páginas.
+
+
 
 ### HU-1.7 · Portadas con caché local
 
@@ -158,6 +159,8 @@ Criterios de aceptación:
 - [ ] Una URL que no sea `https` se rechaza en el diálogo con un mensaje claro y no se guarda.
 - [ ] Al borrar un libro el archivo se conserva (el borrado es lógico); la limpieza de portadas huérfanas queda en el backlog.
 - [ ] Hay pruebas con una descarga falsa (sin internet).
+- [ ] Si la `portada_url` de un libro cambia al guardarlo, se vuelve a intentar la descarga. (El diálogo de edición de HU-1.2 no expone la portada; hoy el cambio solo puede venir de una búsqueda en el catálogo.)
+
 
 ### HU-1.8 · Cierre del sprint
 

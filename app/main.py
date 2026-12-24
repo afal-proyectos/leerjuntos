@@ -10,6 +10,7 @@ sys.path.append(os.path.join(BASE, "src"))
 from dominio.controlador_lectura import ControladorLectura
 from dominio.servicio_autenticacion import ServicioAutenticacion
 from dominio.servicio_gestor_grupo import GestorGrupos
+from externos.open_library import CatalogoOpenLibrary
 from persistencia.repo_json import RepositorioJSON
 from persistencia.sqlite.conexion import aplicar_migraciones
 from persistencia.sqlite.libros import RepositorioLibrosSQLite
@@ -17,9 +18,11 @@ from persistencia.sqlite.sesiones import RepositorioSesionesSQLite
 from persistencia.sqlite.usuarios import RepositorioUsuariosSQLite
 from presentacion.app_flet import ControladorUI
 
+
 # Rutas de datos (provisorias; la ruta definitiva en Windows se define al cerrar el proyecto)
 RUTA_SQLITE = os.path.join(BASE, "data", "sqlite", "leerjuntos.db")
 RUTA_JSON = os.path.join(BASE, "data")
+CONTACTO_CATALOGO = "leerjuntos.app@gmail.com"
 
 
 def main():
@@ -42,6 +45,8 @@ def main():
     )
     servicio_auth = ServicioAutenticacion(repo_usuarios=repo_usuarios)
     gestor_grupos = GestorGrupos(repo_grupos=repo_grupos, repo_mensajes=repo_grupos)
+    # Catálogo externo: solo se consulta cuando el lector pulsa "Buscar"
+    catalogo = CatalogoOpenLibrary(contacto=CONTACTO_CATALOGO)
 
     # 4. Arrancar la app Flet
     def startup(page: ft.Page):
@@ -52,6 +57,7 @@ def main():
             servicio_auth=servicio_auth,
             gestor_grupos=gestor_grupos,
             repo_usuarios=repo_usuarios,
+            catalogo=catalogo,
         )
         app_flet.main(page)
 

@@ -136,3 +136,17 @@ def test_editar_libro_borrado_devuelve_false():
 
     libro.titulo = "Don Quijote"
     assert ctrl.editar_libro(libro) is False
+
+
+def test_registrar_libro_guarda_la_portada_y_sin_ella_queda_vacia():
+    ctrl = crear_controlador()
+    con = ctrl.registrar_libro(
+        "u1", "Quijote", "Cervantes", "Novela", 200, portada_url="https://c/q.jpg"
+    )
+    sin = ctrl.registrar_libro("u1", "Otro", "Autor", "Novela", 100)
+
+    assert (
+        ctrl.repo_libros.obtener_libro_por_id(con.id_libro).portada_url
+        == "https://c/q.jpg"
+    )
+    assert ctrl.repo_libros.obtener_libro_por_id(sin.id_libro).portada_url == ""
