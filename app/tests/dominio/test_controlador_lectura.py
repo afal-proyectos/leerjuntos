@@ -150,3 +150,27 @@ def test_registrar_libro_guarda_la_portada_y_sin_ella_queda_vacia():
         == "https://c/q.jpg"
     )
     assert ctrl.repo_libros.obtener_libro_por_id(sin.id_libro).portada_url == ""
+
+
+def test_registrar_libro_rechaza_una_portada_que_no_es_https():
+    ctrl = crear_controlador()
+    with pytest.raises(ValueError, match="https"):
+        ctrl.registrar_libro(
+            "u1", "Quijote", "Cervantes", "Novela", 200, portada_url="http://c/q.jpg"
+        )
+    assert ctrl.obtener_biblioteca("u1") == []
+
+
+def test_editar_libro_rechaza_portada_no_https_y_acepta_vaciarla():
+    ctrl = crear_controlador()
+    libro = ctrl.registrar_libro(
+        "u1", "Quijote", "Cervantes", "Novela", 200, portada_url="https://c/q.jpg"
+    )
+
+    libro.portada_url = "http://c/q.jpg"
+    with pytest.raises(ValueError, match="https"):
+        ctrl.editar_libro(libro)
+
+    libro.portada_url = ""
+    assert ctrl.editar_libro(libro) is True
+    assert ctrl.obtener_biblioteca("u1")[0].portada_url == ""

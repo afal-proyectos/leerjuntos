@@ -24,6 +24,7 @@ from presentacion.ui_comun import (
     ROJO,
     encabezado,
     fmt_minutos,
+    portada_libro,
     tarjeta,
     tarjeta_estadistica,
     texto,
@@ -339,8 +340,22 @@ def contenido_estadistica_libro(
     return ft.Column(
         [
             encabezado("Estadísticas", on_volver),
-            texto(libro.titulo, 18, negrita=True, color=AZULHARRY),
-            texto(subtitulo, 12, color=AZULHARRY) if subtitulo else ft.Container(),
+            ft.Row(
+                [
+                    portada_libro(ui, libro, 64, 96),
+                    ft.Column(
+                        [
+                            texto(libro.titulo, 18, negrita=True, color=AZULHARRY),
+                            texto(subtitulo, 12, color=AZULHARRY)
+                            if subtitulo
+                            else ft.Container(),
+                        ],
+                        spacing=4,
+                        expand=True,
+                    ),
+                ],
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            ),
             ft.Row([grafico], alignment=centro),
             nota,
             *filas_tarjetas,

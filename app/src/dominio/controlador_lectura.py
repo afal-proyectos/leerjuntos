@@ -1,9 +1,11 @@
 from dominio.calcular_proyecciones import CalculadorProyecciones
-from dominio.models_libro import Libro
+from dominio.models_libro import Libro, es_url_portada_valida
 from dominio.models_sesion import EstadoSesion, SesionLectura
 from dominio.puertos.repositorio_libros import RepositorioLibros
 from dominio.puertos.repositorio_sesiones import RepositorioSesiones
 from dominio.servicio_metricaslibro import ServicioMetricasLibro
+
+MENSAJE_PORTADA = "La URL de la portada debe empezar con https://."
 
 
 class ControladorLectura:
@@ -35,6 +37,11 @@ class ControladorLectura:
             total_paginas=total_paginas,
             portada_url=portada_url,
         )
+
+        if not es_url_portada_valida(portada_url):
+            raise ValueError(MENSAJE_PORTADA)
+        portada_url = portada_url.strip()
+
         self.repo_libros.guardar_libro(libro)
         return libro
 
@@ -96,6 +103,8 @@ class ControladorLectura:
     def editar_libro(self, libro: Libro) -> bool:
         """Edita el libro. Rechaza (ValueError) un total de páginas menor a la página
         más avanzada ya leída. Devuelve False si el libro no existe o está borrado."""
+        if not es_url_portada_valida(libro.portada_url):
+            raise ValueError(MENSAJE_PORTADA)
         sesiones = self.repo_sesiones.obtener_sesiones(libro.id_libro)
         mas_avanzada = max(
             (s.pagina_fin for s in sesiones if s.pagina_fin is not None), default=0

@@ -12,10 +12,12 @@ from datetime import UTC, datetime
 import flet as ft
 from dominio.controlador_lectura import ControladorLectura
 from dominio.models_sesion import EstadoSesion
+from dominio.puertos.almacen_portadas import AlmacenPortadas
 from dominio.puertos.catalogo_libros import CatalogoLibros
 from dominio.puertos.repositorio_usuarios import RepositorioUsuarios
 from dominio.servicio_gestor_grupo import GestorGrupos
 
+from presentacion.cargador_portadas import CargadorPortadas
 from presentacion.ui_comun import AZULHARRY, BLANCO, NARANJOHARRY, VERDEHARRY, boton
 
 MAX_CARACTERES = 8
@@ -32,6 +34,7 @@ class ControladorUI:
         gestor_grupos: GestorGrupos,
         repo_usuarios: RepositorioUsuarios,
         catalogo: CatalogoLibros,
+        almacen_portadas: AlmacenPortadas,
     ):
 
         self.controlador = controlador
@@ -40,6 +43,7 @@ class ControladorUI:
         self.gestor_grupos = gestor_grupos  # GestorGrupos (dominio); None = sin grupos
         self.repo_usuarios = repo_usuarios
         self.catalogo = catalogo
+        self.portadas = CargadorPortadas(almacen_portadas)
         # Estado
         self.usuario: dict | None = None
         self.libro_activo = None

@@ -1,6 +1,5 @@
 import pytest
-
-from dominio.models_libro import Libro
+from dominio.models_libro import Libro, es_url_portada_valida
 
 
 def crear_libro(total_paginas: int = 200) -> Libro:
@@ -35,3 +34,24 @@ def test_porcentaje_de_avance(pagina_actual, esperado):
 
 def test_porcentaje_con_pagina_negativa_es_cero():
     assert crear_libro().calcular_porcentaje_avance(-5) == 0.0
+
+
+@pytest.mark.parametrize(
+    "url", ["", "   ", "https://x.cl/p.jpg", "  HTTPS://x.cl/p.jpg "]
+)
+def test_url_de_portada_valida(url):
+    assert es_url_portada_valida(url)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://x.cl/p.jpg",
+        "ftp://x.cl/p.jpg",
+        "https://",
+        "https://x .cl/p.jpg",
+        "x.cl/p.jpg",
+    ],
+)
+def test_url_de_portada_invalida(url):
+    assert not es_url_portada_valida(url)

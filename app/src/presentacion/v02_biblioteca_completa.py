@@ -9,6 +9,7 @@ from presentacion.ui_comun import (
     NARANJOHARRY,
     ROJO,
     encabezado,
+    portada_libro,
     tarjeta,
     texto,
 )
@@ -75,10 +76,15 @@ def construir(ui) -> ft.Control:
             ],
             spacing=6,
         )
+        fila_libro = ft.Row(
+            [portada_libro(ui, libro), ft.Container(content=contenido, expand=True)],
+            spacing=10,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        )
         filas.append(
             ft.Row(
                 [
-                    tarjeta(contenido, on_click=elegir, expand=True, bgcolor=BLANCO),
+                    tarjeta(fila_libro, on_click=elegir, expand=True, bgcolor=BLANCO),
                     acciones,
                 ],
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,

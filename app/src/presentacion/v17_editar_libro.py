@@ -18,6 +18,11 @@ def crear_dialogo(ui, libro) -> ft.AlertDialog:
         keyboard_type=ft.KeyboardType.NUMBER,
         color=AZULHARRY,
     )
+    portada = ft.TextField(
+        label="URL de la portada (opcional, https)",
+        value=libro.portada_url,
+        color=AZULHARRY,
+    )
     error = ft.Text("", color=ROJO, size=12)
 
     def mostrar_error(mensaje: str) -> None:
@@ -39,7 +44,7 @@ def crear_dialogo(ui, libro) -> ft.AlertDialog:
 
         try:
             # Se arma una copia nueva: si algo falla, el libro activo de la UI no se toca.
-            # El constructor de Libro valida "total > 0".
+            # El constructor de Libro valida "total > 0"; el controlador, D-006 y la URL.
             editado = Libro(
                 id_libro=libro.id_libro,
                 usuario_id=libro.usuario_id,
@@ -47,9 +52,8 @@ def crear_dialogo(ui, libro) -> ft.AlertDialog:
                 autor=autor.value.strip(),
                 genero=(genero.value or "").strip(),
                 total_paginas=total,
-                portada_url=libro.portada_url,
+                portada_url=(portada.value or "").strip(),
             )
-            # Aquí se aplica D-006 (total < página más avanzada leída)
             if not ui.controlador.editar_libro(editado):
                 mostrar_error("El libro ya no está en tu biblioteca.")
                 return
@@ -57,6 +61,7 @@ def crear_dialogo(ui, libro) -> ft.AlertDialog:
             mostrar_error(str(ex))
             return
 
+        ui.portadas.portada_cambio(libro.portada_url, editado)
         ui.libro_editado(editado)
         ui.cerrar_dialogo()
         ui.refrescar_vista()
@@ -71,7 +76,10 @@ def crear_dialogo(ui, libro) -> ft.AlertDialog:
             weight=ft.FontWeight.BOLD,
         ),
         content=ft.Column(
-            [titulo, autor, genero, paginas, error], tight=True, width=300
+            [titulo, autor, genero, paginas, portada, error],
+            tight=True,
+            width=300,
+            scroll=ft.ScrollMode.AUTO,
         ),
         actions=[
             boton(ft.Text("Cancelar", color=BLANCO), cancelar, bgcolor=ROJO),

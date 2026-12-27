@@ -43,3 +43,6 @@ Thumbs.db
 
 # --- Logs y temporales ---
 *.log
+
+# --- Portadas descargadas (caché local) ---
+app/data/portadas/

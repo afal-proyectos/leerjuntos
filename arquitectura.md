@@ -35,6 +35,7 @@ LeerJuntos/
 │
 └── app/
     ├── data/  
+    │   ├── portadas/    
     │   ├── sqlite/
     │   │   └── leerjuntos.db    #Base de datos local -> [usuarios, libros, sesiones]
     │   │
@@ -46,12 +47,14 @@ LeerJuntos/
     ├── src/
     │   ├── externos/
     │   │   ├── __init__.py
+    │   │   ├── portadas_locales.py      
     │   │   ├── catalogo_memoria.py           
     │   │   └── open_library.py
     │   │             
     │   ├── dominio/         # Capa de Dominio (Modelos y Lógica)
     │   │   ├── puertos/
     │   │   │    ├── __init__.py 
+    │   │   │	 ├── almacen_portadas.py     
     │   │   │	 ├── catalogo_libros.py    
     │   │   │	 ├── repositorio_grupos.py
     │   │   │    ├── repositorio_libros.py
@@ -102,6 +105,7 @@ LeerJuntos/
     │   │ 
     │   └── presentacion/             # Capa de Presentación (Flet)
     │       ├── __init__.py
+    │       ├── cargador_portadas.py    
     │       ├── app_flet.py
     │       ├── v01_inicio.py
     │       ├── v02_biblioteca_completa.py
@@ -132,8 +136,12 @@ LeerJuntos/
     │   │   └── open_library_tratado_de_lectura_veloz.json           
     │   │    
     │   ├── externos/
+    │   │   ├── test_portadas_locales.py     
     │   │   ├── test_catalogo_memoria.py    
     │   │   └── test_open_library.py
+    │   │
+    │   ├── presentacion/
+    │   │   └── test_cargador_portada.py
     │   │
     │   ├── persistencia/
     │   │   ├── test_flujo_completo_sqlite.py

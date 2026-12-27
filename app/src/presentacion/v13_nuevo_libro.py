@@ -174,6 +174,10 @@ def crear_dialogo(ui) -> ft.AlertDialog:
         except ValueError as ex:  # "páginas <= 0" del modelo Libro
             mostrar_error(str(ex))
             return
+        if libro.portada_url:
+            ui.portadas.pedir(
+                libro
+            )  # en segundo plano; si falla, el libro ya está guardado
 
         estado["abierto"] = False
         if ui.libro_activo is None:

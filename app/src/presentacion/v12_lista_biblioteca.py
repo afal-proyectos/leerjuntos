@@ -9,6 +9,7 @@ from presentacion.ui_comun import (
     NARANJOHARRY,
     ROJO,
     boton,
+    portada_libro,
     tarjeta,
     texto,
 )
@@ -42,8 +43,16 @@ def crear_dialogo(ui) -> ft.AlertDialog:
             ],
             spacing=3,
         )
+        fila_libro = ft.Row(
+            [
+                portada_libro(ui, libro, 40, 60),
+                ft.Container(content=contenido, expand=True),
+            ],
+            spacing=8,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        )
         items.append(
-            tarjeta(contenido, on_click=lambda e, l=libro: elegir(l), bgcolor=BLANCO)
+            tarjeta(fila_libro, on_click=lambda e, l=libro: elegir(l), bgcolor=BLANCO)
         )
 
     if not items:

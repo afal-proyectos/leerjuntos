@@ -1,6 +1,18 @@
 import uuid
 
 
+def es_url_portada_valida(url: str) -> bool:
+    """La portada es opcional: vacía, o una URL https sin espacios."""
+    url = url.strip()
+    if not url:
+        return True
+    return (
+        url.lower().startswith("https://")
+        and len(url) > len("https://")
+        and not any(c.isspace() for c in url)
+    )
+
+
 class Libro:
     """Entidad que representa un libro en la biblioteca del usuario."""
 

@@ -7,22 +7,23 @@ import flet as ft
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(BASE, "src"))
 
+# Rutas de datos (provisorias; la ruta definitiva en Windows se define al cerrar el proyecto)
+RUTA_SQLITE = os.path.join(BASE, "data", "sqlite", "leerjuntos.db")
+RUTA_JSON = os.path.join(BASE, "data")
+CONTACTO_CATALOGO = "leerjuntos.app@gmail.com"
+RUTA_PORTADAS = os.path.join(BASE, "data", "portadas")
+
 from dominio.controlador_lectura import ControladorLectura
 from dominio.servicio_autenticacion import ServicioAutenticacion
 from dominio.servicio_gestor_grupo import GestorGrupos
 from externos.open_library import CatalogoOpenLibrary
+from externos.portadas_locales import AlmacenPortadasLocal
 from persistencia.repo_json import RepositorioJSON
 from persistencia.sqlite.conexion import aplicar_migraciones
 from persistencia.sqlite.libros import RepositorioLibrosSQLite
 from persistencia.sqlite.sesiones import RepositorioSesionesSQLite
 from persistencia.sqlite.usuarios import RepositorioUsuariosSQLite
 from presentacion.app_flet import ControladorUI
-
-
-# Rutas de datos (provisorias; la ruta definitiva en Windows se define al cerrar el proyecto)
-RUTA_SQLITE = os.path.join(BASE, "data", "sqlite", "leerjuntos.db")
-RUTA_JSON = os.path.join(BASE, "data")
-CONTACTO_CATALOGO = "leerjuntos.app@gmail.com"
 
 
 def main():
@@ -38,6 +39,8 @@ def main():
     repo_usuarios = RepositorioUsuariosSQLite(RUTA_SQLITE)
     # Grupos y mensajes siguen en JSON hasta las fases 3 y 4
     repo_grupos = RepositorioJSON(ruta_base=RUTA_JSON)
+
+    almacen_portadas = AlmacenPortadasLocal(RUTA_PORTADAS)
 
     # 3. Servicios de dominio: cada uno recibe solo los puertos que necesita
     controlador = ControladorLectura(
@@ -58,6 +61,7 @@ def main():
             gestor_grupos=gestor_grupos,
             repo_usuarios=repo_usuarios,
             catalogo=catalogo,
+            almacen_portadas=almacen_portadas,
         )
         app_flet.main(page)
 

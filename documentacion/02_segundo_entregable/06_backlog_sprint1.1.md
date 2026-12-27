@@ -149,18 +149,19 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] Existe `dominio/puertos/almacen_portadas.py` con `guardar(id_libro, url)`, que devuelve la ruta local o `None` si falla, y `obtener(id_libro)`.
-- [ ] `externos/portadas_locales.py` descarga solo por `https`, con tiempo de espera y tamaño máximo, comprueba que el contenido sea una imagen y la guarda en `app/data/portadas/`; la ruta se define en `main.py` y la carpeta está en `.gitignore`.
-- [ ] El nombre del archivo se deriva del `id_libro` y de una lista de extensiones permitidas (jpg, png, webp), nunca de la URL (evita escribir fuera de la carpeta).
-- [ ] Al guardar un libro con `portada_url` se intenta cachear en segundo plano; si falla, el libro se guarda igual.
-- [ ] La biblioteca, el selector de libros y las estadísticas del libro muestran la portada local si existe; si no, un marcador del mismo tamaño.
-- [ ] Sin internet, las portadas ya descargadas se siguen viendo.
-- [ ] El diálogo de edición (v17) tiene un campo "URL de la portada" (opcional, solo `https`). Si cambia al guardar, se intenta cachear la nueva imagen en segundo plano; si la descarga falla, el libro se guarda igual y se muestra el marcador. Dejarlo vacío quita la portada. A internet solo sale la solicitud a esa URL.
-- [ ] Una URL que no sea `https` se rechaza en el diálogo con un mensaje claro y no se guarda.
-- [ ] Al borrar un libro el archivo se conserva (el borrado es lógico); la limpieza de portadas huérfanas queda en el backlog.
-- [ ] Hay pruebas con una descarga falsa (sin internet).
-- [ ] Si la `portada_url` de un libro cambia al guardarlo, se vuelve a intentar la descarga. (El diálogo de edición de HU-1.2 no expone la portada; hoy el cambio solo puede venir de una búsqueda en el catálogo.)
+- [ok ] Existe `dominio/puertos/almacen_portadas.py` con `guardar(id_libro, url)`, que devuelve la ruta local o `None` si falla, `obtener(id_libro)` y `quitar(id_libro)` (necesario para que cambiar o vaciar la URL no deje una imagen vieja).
+- [ok ] `externos/portadas_locales.py` descarga solo por `https`, con tiempo de espera y tamaño máximo, comprueba que el contenido sea una imagen y la guarda en `app/data/portadas/`; la ruta se define en `main.py` y la carpeta está en `.gitignore`.
+- [ok ] El nombre del archivo se deriva del `id_libro` y de una lista de extensiones permitidas (jpg, png, webp), nunca de la URL (evita escribir fuera de la carpeta).
+- [ok ] Al guardar un libro con `portada_url` se intenta cachear en segundo plano; si falla, el libro se guarda igual.
+- [ok ] La biblioteca, el selector de libros y las estadísticas del libro muestran la portada local si existe; si no, un marcador del mismo tamaño.
+- [ok ] Sin internet, las portadas ya descargadas se siguen viendo.
+- [ok ] El diálogo de edición (v17) tiene un campo "URL de la portada" (opcional, solo `https`). Si cambia al guardar, se intenta cachear la nueva imagen en segundo plano; si la descarga falla, el libro se guarda igual y se muestra el marcador. Dejarlo vacío quita la portada. A internet solo sale la solicitud a esa URL.
+- [ok ] Una URL que no sea `https` se rechaza en el diálogo con un mensaje claro y no se guarda.
+- [ok ] Al borrar un libro el archivo se conserva (el borrado es lógico); la limpieza de portadas huérfanas queda en el backlog.
+- [ok ] Hay pruebas con una descarga falsa (sin internet).
+- [ok ] Si la `portada_url` de un libro cambia al guardarlo, se vuelve a intentar la descarga. (El diálogo de edición de HU-1.2 no expone la portada; hoy el cambio solo puede venir de una búsqueda en el catálogo.)
 
+- [ok ] La regla "portada vacía o https" vive en el dominio (`es_url_portada_valida`) y la aplican `registrar_libro` y `editar_libro`.
 
 ### HU-1.8 · Cierre del sprint
 
@@ -217,7 +218,7 @@ Criterios de aceptación:
 - **Consecuencias:** Open Library no entrega un género fiable: su campo `subject` mezcla series, personajes, lugares e idiomas, y precargarlo ensuciaría las estadísticas por género. El género no se precarga y lo escribe el lector. Tampoco se pide `subject`, para enviar y recibir solo lo necesario.
 **D-012 · portadas con caché local**
 - **Consecuencias:** el lector puede cambiar la portada pegando una URL `https` en el diálogo de edición; la app solicita esa URL directamente, por lo que el servidor de destino ve la IP del lector.
-
+- **Consecuencias:** el lector puede cambiar la portada pegando una URL `https` en el diálogo de edición; la app solicita esa URL directamente, por lo que el servidor de destino ve la IP del lector. Lo mismo ocurre con las portadas de Open Library (que redirige a archivo.org). Las descargas se hacen de a una, en segundo plano. No se envía el correo de contacto a servidores elegidos por el lector.
 
 **D-013 · Sin editar ni eliminar libros, ni descartar sesiones, con una sesión en curso**
 - **Decisión:** mientras hay una sesión activa (leyendo o en pausa) no se puede editar ni eliminar ningún libro, ni descartar ninguna sesión; la interfaz avisa y no abre el diálogo.
