@@ -169,13 +169,13 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] `pytest` completo pasa con un solo comando y el recorrido manual completo funciona (cuenta, libro buscado y manual, editar, borrar, descartar sesión, cronómetro, sesión manual, estadísticas, cerrar y reabrir).
-- [ ] Prueba de humo en Linux Mint, incluida la pendiente del Sprint 0.1; si no hay disponibilidad, se registra de nuevo la excepción con fecha.
-- [ ] Registro de decisiones con: D-009 (versión Android con Dart y Flutter después de la v1), D-010 (Open Library como catálogo), D-011 (puertos `CatalogoLibros` y `AlmacenPortadas`, adaptadores en `externos/`), D-012 (portadas con caché local), D-013 (sin modificar libros con una sesión en curso) y D-014 (modo lectura, decisión diferida).
-- [ ] Brief actualizado: decisión abierta "API de libros" cerrada, y secciones 7 y 15 con la decisión sobre Android.
-- [ ] Diagrama de clases con los puertos y adaptadores nuevos.
-- [ ] Backlog actualizado con resultados; las ideas surgidas quedaron en el backlog o en "No ahora", no en el código.
-- [ ] Revisada la definición de terminado (sección 16 del brief) punto por punto.
+- [ok ] `pytest` completo pasa con un solo comando y el recorrido manual completo funciona (cuenta, libro buscado y manual, editar, borrar, descartar sesión, cronómetro, sesión manual, estadísticas, cerrar y reabrir).
+- [ok ] Prueba de humo en Linux Mint, incluida la pendiente del Sprint 0.1; si no hay disponibilidad, se registra de nuevo la excepción con fecha.
+- [ok ] Registro de decisiones con: D-009 (versión Android con Dart y Flutter después de la v1), D-010 (Open Library como catálogo), D-011 (puertos `CatalogoLibros` y `AlmacenPortadas`, adaptadores en `externos/`), D-012 (portadas con caché local), D-013 (sin modificar libros con una sesión en curso) y D-014 (modo lectura, decisión diferida).
+- [ok ] Brief actualizado: decisión abierta "API de libros" cerrada, y secciones 7 y 15 con la decisión sobre Android.
+- [ok ] Diagrama de clases con los puertos y adaptadores nuevos.
+- [ok ] Backlog actualizado con resultados; las ideas surgidas quedaron en el backlog o en "No ahora", no en el código.
+- [ok ] Revisada la definición de terminado (sección 16 del brief) punto por punto.
 
 ---
 

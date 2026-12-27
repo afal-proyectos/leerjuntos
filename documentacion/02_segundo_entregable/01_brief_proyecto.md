@@ -43,7 +43,7 @@ Un grupo es un concepto genérico: puede tener dos personas o veinte. La app no 
 
 ### Dentro del alcance
 
-1. Registro de libros, con datos completados desde APIs externas (título, autor, género, portada).
+1. Registro de libros, con datos completados desde Open Library (título, autor, total de páginas y portada; el género lo escribe el lector).
 2. Sesiones de lectura con notas de texto (privadas o públicas, con posición de lectura) y medición del ritmo personal.
 3. Proyecciones y planificación personal (fecha estimada de término, metas y plazos).
 4. Guardado local en SQLite.
@@ -81,7 +81,7 @@ Cada fase se divide en sprints con un objetivo claro (ver sección 10).
 
 **Prioridad actual: Windows.** Es donde el desarrollador domina las herramientas (Python, SQL y Flet) y donde se puede avanzar con certeza.
 
-**Android y otras plataformas** (macOS, web) quedan **diferidas**. La decisión de cómo llevar la app a móvil se tomará con criterio una vez cursado el ramo de aplicaciones móviles, el próximo año. Hasta entonces no se invierte en ello.
+**Android y otras plataformas** (macOS, web) quedan **diferidas** hasta después de la v1. Para Android se decidió una versión con Dart y Flutter (D-009), que reproducirá el comportamiento de la versión Python mediante un contrato compartido: esquema SQL, reglas de dominio con vectores de prueba y sincronización con Supabase. Hasta terminar la v1 de Windows no se invierte en ello, salvo mantener ese contrato.
 
 Lo único que se exige hoy a la arquitectura es no cerrar puertas: lo que dependa de la plataforma (rutas de archivos, notificaciones, almacenamiento de secretos, audio) vive detrás de interfaces propias, de modo que cambiar de plataforma sea reemplazar un adaptador y no reescribir el dominio.
 
@@ -91,7 +91,7 @@ Lo único que se exige hoy a la arquitectura es no cerrar puertas: lo que depend
 
 ## 8. Stack y arquitectura
 
-**Tecnologías:** Python, Flet (interfaz), SQLite (local), Supabase (Postgres, autenticación, Realtime y, más adelante, Storage y Edge Functions), APIs externas de libros (por ejemplo Open Library o Google Books; a elegir al llegar a la fase 1).
+**Tecnologías:** Python, Flet (interfaz), SQLite (local), Supabase (Postgres, autenticación, Realtime y, más adelante, Storage y Edge Functions),Open Library como catálogo externo de libros (D-010).
 
 **Arquitectura:** hexagonal y evolutiva.
 
@@ -203,7 +203,7 @@ Las fechas son una guía y se reajustan al terminar cada sprint. Lo importante e
 
 Ideas valiosas que se anotan para no perderlas, pero que **no** se trabajan en la v1:
 
-- Aplicación Android (se decide tras el ramo de aplicaciones móviles).
+- Aplicación Android con Dart y Flutter, después de la v1 (D-009).
 - Otras plataformas: macOS y web. Linux se prueba durante el desarrollo, pero su empaquetado y distribución quedan para después de la v1.
 - Cuentas y funciones para menores.
 - Notificaciones push remotas con FCM y Edge Functions.

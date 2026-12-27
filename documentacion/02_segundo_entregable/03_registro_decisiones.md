@@ -62,3 +62,50 @@ Las tres primeras son las del enmarcado del Sprint 0.1; las siguientes surgieron
 - **Sprint:** 0.1 (HU-0.8)
 - **Decisión:** las fechas se guardan como texto ISO 8601 en UTC y se devuelven como `datetime` con zona. Una fecha sin zona se rechaza con `ValueError`.
 - **Por qué:** convertir una fecha sin zona sería adivinar y corrompería datos en silencio.
+
+## D-009 · Versión Android con Dart y Flutter, después de la v1
+
+- **Fecha:** diciembre 2026 · **Sprint:** 1.1
+- **Decisión:** la versión Android se desarrollará con Dart y Flutter una vez terminada la v1 de Windows, reproduciendo el comportamiento de la versión Python mediante un contrato compartido: esquema SQL, reglas de dominio con vectores de prueba y sincronización con Supabase.
+- **Por qué:** objetivo de aprendizaje y de portafolio; Flutter y Supabase tienen soporte oficial.
+- **Alternativas consideradas:** empaquetar la misma app con Flet para Android (una sola base de código; quedaría por evaluar con una prueba previa).
+- **Consecuencias:** habrá dos bases de código. Desde ahora hay que mantener un contrato y vectores de prueba compartidos (primera oportunidad: el objeto de valor `PosicionDeLectura` del Sprint 1.2). Nada de Android entra en la v1.
+
+## D-010 · Open Library como catálogo de libros
+
+- **Fecha:** diciembre 2026 · **Sprint:** 1.1
+- **Decisión:** el catálogo externo es Open Library, consultado con `urllib` de la librería estándar, identificando la app con `User-Agent` (nombre y correo del proyecto). Se piden solo `key`, `title`, `author_name`, `number_of_pages_median` y `cover_i`, hasta 10 resultados, con tiempo de espera y a lo más una solicitud por segundo.
+- **Por qué:** es gratuita, no exige clave y respeta la regla del brief de que los secretos no viven en el cliente.
+- **Alternativas descartadas:** Google Books (exige una clave en cada solicitud, que quedaría expuesta en una app de escritorio, y su cuota se comparte entre todos los usuarios).
+- **Consecuencias:** Open Library no entrega un género fiable: su campo `subject` mezcla series, personajes, lugares e idiomas (la spike mostró valores como "Elves" o "Spanish language books"), y precargarlo ensuciaría las estadísticas por género. El género no se precarga y lo escribe el lector; por eso tampoco se pide `subject`. La portada y las páginas faltan con frecuencia (en la spike, la portada faltó en 5 de 10 resultados en español), así que el formulario manual siempre está disponible.
+
+## D-011 · Puertos `CatalogoLibros` y `AlmacenPortadas`, adaptadores en `externos/`
+
+- **Fecha:** diciembre 2026 · **Sprint:** 1.1
+- **Decisión:** el dominio declara dos puertos nuevos: `CatalogoLibros` (`buscar`, con el error `CatalogoNoDisponible` y el objeto de valor `DatosLibro`) y `AlmacenPortadas` (`guardar`, `obtener` y `quitar`). Sus adaptadores (`CatalogoOpenLibrary`, `CatalogoMemoria`, `AlmacenPortadasLocal`) viven en una carpeta nueva, `app/src/externos/`, y `main.py` los compone.
+- **Por qué:** mantiene el dominio sin red ni disco y permite probar sin internet inyectando la función de descarga.
+- **Alternativas descartadas:** llamar a `urllib` desde las vistas (acopla la interfaz a internet y no se puede probar); poner los adaptadores en `persistencia/` (no persisten un agregado); usar `requests` (una dependencia más sin necesidad).
+- **Consecuencias:** `tests/dominio/test_arquitectura.py` comprueba automáticamente que el dominio no importa `urllib`, `http`, `externos`, `persistencia`, `flet`, `supabase` ni `sqlite3`. La orquestación de las descargas en segundo plano (`CargadorPortadas`) vive en `presentacion/`, porque los hilos no son del dominio.
+
+## D-012 · Portadas con caché local
+
+- **Fecha:** diciembre 2026 · **Sprint:** 1.1
+- **Decisión:** el libro guarda la URL de la portada (`libros.portada_url`) y la imagen se cachea en `app/data/portadas/<id_libro>.<jpg|png|webp>`, fuera de Git. La ruta es provisoria y se define en `main.py`, como la de SQLite. Solo se descarga por `https` (también en las redirecciones), con tiempo de espera, tamaño máximo de 2 MB y comprobación del contenido real (la extensión sale de los primeros bytes, nunca de la URL). Las descargas se hacen en segundo plano, de una en una; si fallan, el libro se guarda igual y se muestra un marcador del mismo tamaño.
+- **Por qué:** las portadas siguen viéndose sin internet, no se sube nada a Supabase Storage (brief, sección 8) y a la sincronización de la fase 2 solo viaja una URL.
+- **Alternativas descartadas:** Supabase Storage (reabre una decisión del brief y suma costo); guardar la imagen dentro de SQLite (infla la base y la sincronización); descargarla cada vez (sin modo sin conexión).
+- **Consecuencias:** el lector puede cambiar la portada pegando una URL `https` en el diálogo de edición (vacía la quita); la app solicita esa URL directamente, por lo que el servidor de destino ve la IP del lector. Lo mismo ocurre con las portadas de Open Library, que redirige a archive.org. No se envía el correo de contacto a servidores elegidos por el lector. Al borrar un libro el archivo se conserva (el borrado es lógico); la limpieza de portadas huérfanas queda en el backlog. La regla "portada vacía o https" vive en el dominio (`es_url_portada_valida`). A tener presente en la fase 3: al mostrar libros de otros miembros, la app de quien mira descargaría esa URL.
+
+## D-013 · Sin editar ni eliminar libros, ni descartar sesiones, con una sesión en curso
+
+- **Fecha:** diciembre 2026 · **Sprint:** 1.1
+- **Decisión:** mientras hay una sesión activa (leyendo o en pausa) no se puede editar ni eliminar ningún libro, ni descartar ninguna sesión, sea del libro activo o de otro; la interfaz muestra un aviso y no abre el diálogo.
+- **Por qué:** la sesión en curso no se guarda hasta finalizar; cambiar el total de páginas o borrar el libro en ese momento la dejaría apuntando a datos que ya no valen. Además, durante la sesión se espera que el lector esté leyendo.
+- **Alternativas descartadas:** bloquear solo el libro de la sesión (más permisivo, pero deja casos raros); deshabilitar los botones sin explicación (confunde).
+- **Consecuencias:** la regla vive en la capa de interfaz, en `ControladorUI.puede_modificar_libros()`, porque el estado de la sesión en curso no pertenece al dominio ni a la persistencia. El nombre del método quedó algo estrecho ahora que también cubre sesiones (ver backlog).
+
+## D-014 · Modo lectura: la app no distrae durante una sesión
+
+- **Fecha:** diciembre 2026 · **Sprint:** 1.1 (decisión diferida)
+- **Decisión:** con una sesión activa, incluida la pausa, se desactivan todos los controles salvo los de la sesión (pausa/reanudar y fin de sesión): no se pueden agregar libros ni navegar. Se implementa cuando las funciones de la fase 1 estén completas.
+- **Por qué:** coherente con el propósito de fomentar el hábito. La pausa es una interrupción momentánea, no un permiso para usar la app; no debe convertirse en un distractor de la lectura en curso.
+- **Consecuencias:** el bloqueo se centraliza en `ControladorUI._actualizar_barra()`; `puede_modificar_libros()` se mantiene como segunda barrera. Hay que decidir qué pasa con el aviso de "cambiar de libro" y el cierre de sesión de usuario, que hoy ya se bloquean con sesión activa.

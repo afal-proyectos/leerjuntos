@@ -1,6 +1,6 @@
 
 @startuml 04_diagrama_clases
-title Leer Juntos - Diagrama de clases (fin del Sprint 0.1)
+title Leer Juntos - Diagrama de clases (fin del Sprint 1.1).
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 hide empty members
@@ -194,8 +194,14 @@ package "persistencia" {
 }
  
 package "presentacion" {
-  class ControladorUI
-}
+  class ControladorUI {
+    +catalogo : CatalogoLibros
+    +portadas : CargadorPortadas
+    +puede_modificar_libros() : bool
+    +avisar(mensaje)
+    +libro_editado(libro)
+    +libro_borrado(libro)
+  }
  
 class main <<raiz de composicion>>
  
@@ -252,5 +258,7 @@ ControladorUI ..> ControladorLectura
 ControladorUI ..> ServicioAutenticacion
 ControladorUI ..> GestorGrupos
 ControladorUI ..> RepositorioUsuarios
+main ..> CatalogoOpenLibrary : crea
+main ..> AlmacenPortadasLocal : crea
  
 @enduml
