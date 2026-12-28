@@ -161,6 +161,10 @@ Criterios de aceptación:
 - [ ] Editar o borrar una nota **no** se bloquea con una sesión en curso, pero el aviso de D-013 sigue vigente para libros y sesiones.
 - [ ] Los cambios persisten al cerrar y volver a abrir la app.
 - [ ] Recorrido manual: nota con cronómetro y manual, editar, borrar, descartar la sesión con nota, borrar el libro, y ver el libro de un miembro sin notas.
+----------------
+- Anotación al llegar a esta historia de usuario: Se corre el riesgo a que el scroll de las notas sean muy largo, por tanto propongo que: El texto de las la notas sean deplegables (acordeon o algo similar)(no es una politica de spoilers en el sentido que no tiene como fin algún gesto de "seguridad" como advertencia visual, ventana emergente u similar. Solo es una tecnica para hacer más amigable el scroll). 
+- Qué exista una cuador de busqueda, para ingresar un texto que se busque en todas las notas existentes de ese libro. 
+- Averiguar con la IA lo siguiente: Aunque no se implementen en este momente, entender que coste de esfuerzo y de recursos significaria agregar: Corrector ortografico en las notas, posibilidad de agregar Negritas y Cursivas. Posibilidad de: al guardar un texto como "cita textual" tenga un formato distinro (ej: centrado, con alguna otra tipografia). Estas ideas no se implementarán ahora, pero quiero entender si es un esfuerzo aceptable para una futur versión, al menos para considerarlo.
 
 ### HU-1.16 · Cierre del sprint
 
@@ -181,12 +185,12 @@ Criterios de aceptación:
 
 ## Decisiones por confirmar antes de empezar
 
-1. ¿Una nota opcional por sesión (y no varias)? ---------> propuesta: SÍ
-2. ¿Notas siempre privadas en esta fase, sin columna de visibilidad hasta la fase 3? ---------> propuesta: SÍ
-3. ¿Máximo de 2000 caracteres por nota? ---------> propuesta: 2000
-4. ¿Vectores compartidos en `contrato/vectores/`, en la raíz del repositorio? ---------> propuesta: SÍ
-5. ¿Editar y borrar notas sin bloqueo por sesión en curso? ---------> propuesta: SÍ
-6. ¿`PosicionDeLectura` sin redondeo y solo con `PAGINA` y `PORCENTAJE`? ---------> propuesta: SÍ
+1. ¿Una nota opcional por sesión (y no varias)? ---------> Respuesta: SÍ
+2. ¿Notas siempre privadas en esta fase, sin columna de visibilidad hasta la fase 3? ---------> Respuesta: SÍ
+3. ¿Máximo de 2000 caracteres por nota? ---------> Respuesta: 2000
+4. ¿Vectores compartidos en `contrato/vectores/`, en la raíz del repositorio? ---------> Respuesta: Es algo que no conozco, pedir más informaicón para entender las implicancias de la desición.
+5. ¿Editar y borrar notas sin bloqueo por sesión en curso? ---------> Respuesta: SÍ
+6. ¿`PosicionDeLectura` sin redondeo y solo con `PAGINA` y `PORCENTAJE`? ---------> Respuesta: SÍ
 
 ## Fuera de este sprint
 
