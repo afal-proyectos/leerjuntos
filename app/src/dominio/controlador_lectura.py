@@ -27,8 +27,12 @@ class ControladorLectura:
         autor: str,
         genero: str,
         total_paginas: int,
-        portada_url: str = "",
+        portada_url: str | None = None,
     ) -> Libro:
+        portada_url = (portada_url or "").strip()
+        if not es_url_portada_valida(portada_url):
+            raise ValueError(MENSAJE_PORTADA)
+
         libro = Libro(
             usuario_id=usuario_id,
             titulo=titulo,
@@ -37,10 +41,6 @@ class ControladorLectura:
             total_paginas=total_paginas,
             portada_url=portada_url,
         )
-
-        if not es_url_portada_valida(portada_url):
-            raise ValueError(MENSAJE_PORTADA)
-        portada_url = portada_url.strip()
 
         self.repo_libros.guardar_libro(libro)
         return libro
