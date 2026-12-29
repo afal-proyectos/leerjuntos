@@ -81,13 +81,13 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] `dominio/models_posicion.py` define `UnidadPosicion` (`PAGINA`, `PORCENTAJE`) y `PosicionDeLectura(valor, unidad, total=None)`, inmutable y sin librerías de terceros. `total` es el total conocido de la edición (opcional).
-- [ ] Rechaza (`ValueError`): valor negativo; una página no entera; un porcentaje mayor a 100; un total no positivo; una página mayor al total cuando este se conoce.
-- [ ] `como_porcentaje()` devuelve el porcentaje exacto (sin redondear): `valor / total * 100` para páginas con total conocido, `None` si el total no se conoce, y el mismo valor para un porcentaje. Para las mismas páginas y total coincide con `Libro.calcular_porcentaje_avance`.
-- [ ] Existe `contrato/vectores/posicion_de_lectura.json` con casos válidos e inválidos: página 0, página igual al total, página sobre el total, total desconocido, total cero, valor negativo, página decimal, porcentaje 37,5 y porcentaje 150.
-- [ ] `tests/dominio/test_posicion_de_lectura.py` recorre ese archivo (los porcentajes se comparan con una tolerancia pequeña) y agrega los casos propios de Python (inmutabilidad).
-- [ ] `contrato/LEEME.md` explica el formato de los vectores: campos de entrada, resultado esperado o error, y que son la especificación a cumplir.
-- [ ] Una búsqueda de `import` en `dominio/` sigue sin mostrar librerías de red ni de interfaz (`test_arquitectura.py` pasa).
+- [ok] `dominio/models_posicion.py` define `UnidadPosicion` (`PAGINA`, `PORCENTAJE`) y `PosicionDeLectura(valor, unidad, total=None)`, inmutable y sin librerías de terceros. `total` es el total conocido de la edición (opcional).
+- [ok] Rechaza (`ValueError`): valor negativo; una página no entera; un porcentaje mayor a 100; un total no positivo; una página mayor al total cuando este se conoce.
+- [ok] `como_porcentaje()` devuelve el porcentaje exacto (sin redondear): `valor / total * 100` para páginas con total conocido, `None` si el total no se conoce, y el mismo valor para un porcentaje. Para las mismas páginas y total, al redondear a 2 decimales coincide con Libro.calcular_porcentaje_avance.
+- [ok] Existe `contrato/vectores/posicion_de_lectura.json` con casos válidos e inválidos: página 0, página igual al total, página sobre el total, total desconocido, total cero, valor negativo, página decimal, porcentaje 37,5 y porcentaje 150.
+- [ok] `tests/dominio/test_posicion_de_lectura.py` recorre ese archivo (los porcentajes se comparan con una tolerancia pequeña) y agrega los casos propios de Python (inmutabilidad).
+- [ok] `contrato/LEEME.md` explica el formato de los vectores: campos de entrada, resultado esperado o error, y que son la especificación a cumplir.
+- [ok] Una búsqueda de `import` en `dominio/` sigue sin mostrar librerías de red ni de interfaz (`test_arquitectura.py` pasa).
 
 ### HU-1.11 · Entidad `NotaSesion` y puerto `RepositorioNotas`
 

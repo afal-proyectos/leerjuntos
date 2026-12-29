@@ -1,0 +1,23 @@
+{
+  "tolerancia": 1e-9,
+  "casos": [
+    {"caso": "pagina cero", "valor": 0, "unidad": "PAGINA", "total": 400, "esperado": {"porcentaje": 0}},
+    {"caso": "mitad del libro", "valor": 200, "unidad": "PAGINA", "total": 400, "esperado": {"porcentaje": 50}},
+    {"caso": "pagina igual al total", "valor": 400, "unidad": "PAGINA", "total": 400, "esperado": {"porcentaje": 100}},
+    {"caso": "porcentaje periodico sin redondear", "valor": 1, "unidad": "PAGINA", "total": 3, "esperado": {"porcentaje": 33.333333333333336}},
+    {"caso": "pagina con decimal cero", "valor": 12.0, "unidad": "PAGINA", "total": 48, "esperado": {"porcentaje": 25}},
+    {"caso": "total desconocido", "valor": 120, "unidad": "PAGINA", "total": null, "esperado": {"porcentaje": null}},
+    {"caso": "porcentaje con decimales", "valor": 37.5, "unidad": "PORCENTAJE", "total": null, "esperado": {"porcentaje": 37.5}},
+    {"caso": "porcentaje con total conocido", "valor": 37.5, "unidad": "PORCENTAJE", "total": 400, "esperado": {"porcentaje": 37.5}},
+    {"caso": "porcentaje cien", "valor": 100, "unidad": "PORCENTAJE", "total": null, "esperado": {"porcentaje": 100}},
+    {"caso": "pagina sobre el total", "valor": 401, "unidad": "PAGINA", "total": 400, "esperado": {"error": true}},
+    {"caso": "pagina decimal", "valor": 12.5, "unidad": "PAGINA", "total": 400, "esperado": {"error": true}},
+    {"caso": "valor negativo", "valor": -1, "unidad": "PAGINA", "total": 400, "esperado": {"error": true}},
+    {"caso": "total cero", "valor": 0, "unidad": "PAGINA", "total": 0, "esperado": {"error": true}},
+    {"caso": "total negativo", "valor": 10, "unidad": "PAGINA", "total": -5, "esperado": {"error": true}},
+    {"caso": "total decimal", "valor": 10, "unidad": "PAGINA", "total": 400.5, "esperado": {"error": true}},
+    {"caso": "porcentaje sobre cien", "valor": 150, "unidad": "PORCENTAJE", "total": null, "esperado": {"error": true}},
+    {"caso": "porcentaje negativo", "valor": -0.5, "unidad": "PORCENTAJE", "total": null, "esperado": {"error": true}},
+    {"caso": "unidad desconocida", "valor": 3, "unidad": "CAPITULO", "total": null, "esperado": {"error": true}}
+  ]
+}

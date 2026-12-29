@@ -8,6 +8,11 @@ LeerJuntos/
 ├── .env.example 		#se sube a github
 ├── .venv/
 │
+├── contrato/
+│   ├── LEEME.md
+│   └── vectores/
+│       └── posicion_de_lectura.json
+│
 ├── data_esquema/     #los esquemas sql también son documentación, pero se apartan por temas de claridad y naturaleza de información
 │   ├── esquema_sqlite.sql
 │   └── esquema_supabase.sql
@@ -71,7 +76,8 @@ LeerJuntos/
     │   │   ├── models_mensaje.py
     │   │   ├── models_libro.py
     │   │   ├── models_usuario.py
-    │   │   ├── models_sesion.py              
+    │   │   ├── models_sesion.py   
+    │   │   ├── models_posicion.py                
     │   │   ├── controlador_lectura.py      
     │   │   ├── seguridad.py
     │   │   ├── servicio_metricas_genero.py
@@ -156,6 +162,7 @@ LeerJuntos/
     │   │   └── test_conexion.py
     │   │
     │   └── dominio/
+    │       ├── test_posicion_de_lectura.py      
     │       ├── test_datos_libro.py    
     │       ├── test_arquitectura.py    
     │       ├── test_usuario.py
