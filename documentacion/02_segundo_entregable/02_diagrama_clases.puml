@@ -197,7 +197,7 @@ package "presentacion" {
   class ControladorUI {
     +catalogo : CatalogoLibros
     +portadas : CargadorPortadas
-    +puede_modificar_libros() : bool
+    +puede_modificar_biblioteca() : bool
     +avisar(mensaje)
     +libro_editado(libro)
     +libro_borrado(libro)

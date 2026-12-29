@@ -6,7 +6,6 @@ Contenido de las vistas de estadísticas, reutilizable para el usuario y sus ami
 """
 
 import base64
-import inspect
 from datetime import UTC, datetime
 from io import BytesIO
 from math import ceil
@@ -24,6 +23,7 @@ from presentacion.ui_comun import (
     ROJO,
     encabezado,
     fmt_minutos,
+    imagen_base64,
     portada_libro,
     tarjeta,
     tarjeta_estadistica,
@@ -90,12 +90,13 @@ def _grafico_base64(pares) -> str:
     return base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
+"""
 def _imagen(png_b64: str) -> ft.Image:
     # Flet 1.x acepta base64 en `src`; versiones previas usan `src_base64`.
     if "src_base64" in inspect.signature(ft.Image.__init__).parameters:
         return ft.Image(src_base64=png_b64, width=400, height=270)
     return ft.Image(src=png_b64, width=400, height=270)
-
+"""
 
 # -------------------------Nueva info-----------------------------------
 
@@ -128,7 +129,7 @@ def _tabla_sesiones(ui, sesiones, descartable: bool = False) -> ft.Control:
 
     def boton_descartar(sesion) -> ft.IconButton:
         def al_pulsar(e) -> None:
-            if ui.puede_modificar_libros():
+            if ui.puede_modificar_biblioteca():
                 ui.abrir_dialogo("v19_descartar_sesion", sesion=sesion)
 
         return ft.IconButton(
@@ -263,7 +264,7 @@ def contenido_estadistica_libro(
 
     if pares:
         try:
-            grafico = _imagen(_grafico_base64(pares))
+            grafico = imagen_base64(_grafico_base64(pares), width=400, height=270)
         except ImportError:
             grafico = texto("Falta matplotlib: pip install matplotlib", color=AZULHARRY)
         nota = (

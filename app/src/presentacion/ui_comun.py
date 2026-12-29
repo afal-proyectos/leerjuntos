@@ -134,6 +134,13 @@ def fmt_fecha_hora(fecha) -> str:
     return fecha.astimezone().strftime("%d-%m-%Y %H:%M")
 
 
+def imagen_base64(b64: str, **opciones) -> ft.Image:
+    """Crea una imagen desde base64 (Flet 1.x usa `src`; versiones previas, `src_base64`)."""
+    if "src_base64" in inspect.signature(ft.Image.__init__).parameters:
+        return ft.Image(src_base64=b64, **opciones)
+    return ft.Image(src=b64, **opciones)
+
+
 def _imagen_desde_archivo(ruta: str, ancho: int, alto: int) -> ft.Control | None:
     """Imagen de un archivo local. Va en base64 para que funcione igual en escritorio y web."""
     try:
@@ -143,9 +150,7 @@ def _imagen_desde_archivo(ruta: str, ancho: int, alto: int) -> ft.Control | None
         return None
     ajuste = getattr(ft, "BoxFit", None) or ft.ImageFit  # Flet 1.x / anteriores
     extra = dict(width=ancho, height=alto, fit=ajuste.COVER, border_radius=6)
-    if "src_base64" in inspect.signature(ft.Image.__init__).parameters:
-        return ft.Image(src_base64=b64, **extra)
-    return ft.Image(src=b64, **extra)
+    return imagen_base64(b64, **extra)
 
 
 def portada_libro(ui, libro, ancho: int = 48, alto: int = 72) -> ft.Control:

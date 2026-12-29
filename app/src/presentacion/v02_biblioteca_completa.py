@@ -48,11 +48,11 @@ def construir(ui) -> ft.Control:
             ui.navegar("v03_estadistica_libro", libro=libro)
 
         def editar(e, libro=libro) -> None:
-            if ui.puede_modificar_libros():
+            if ui.puede_modificar_biblioteca():
                 ui.abrir_dialogo("v17_editar_libro", libro=libro)
 
         def eliminar(e, libro=libro, n=n_sesiones) -> None:
-            if ui.puede_modificar_libros():
+            if ui.puede_modificar_biblioteca():
                 ui.abrir_dialogo("v18_eliminar_libro", libro=libro, sesiones=n)
 
         contenido = ft.Column(

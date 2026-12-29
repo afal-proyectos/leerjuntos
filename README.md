@@ -17,6 +17,7 @@ python main.py                              #Iniciar en Windows y Linux
 flet run main.py                            #Iniciar en Windows y Linux
 
 \---------------------------------------------------------------------------------
+
 En Linux, evitar iniciar el programa con la siguiente sentencia, ya que genera problemas: 
 
 flet run -r main.py

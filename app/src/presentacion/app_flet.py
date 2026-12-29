@@ -246,7 +246,7 @@ class ControladorUI:
             )
         )
 
-    def puede_modificar_libros(self) -> bool:
+    def puede_modificar_biblioteca(self) -> bool:
         """Con una sesión en curso (leyendo o en pausa) no se edita ni se elimina ningún libro."""
         if self.sesion_activa:
             self.avisar(

@@ -70,10 +70,10 @@ data_esquema/
 
 Criterios de aceptación:
 
-- [ ] `ControladorUI.puede_modificar_libros()` se renombra a `puede_modificar_biblioteca()` (ahora también cubre sesiones); una búsqueda en todo el proyecto no encuentra el nombre antiguo y `pytest` completo pasa. D-013 y D-014 del registro usan el nombre nuevo.
-- [ ] El gráfico de `estadisticas.py` y `ui_comun` comparten una sola función para crear imágenes en base64 (con la compatibilidad Flet 1.x / anteriores); no queda código duplicado.
-- [ ] `arquitectura.md` coincide con el árbol real del proyecto (sin nombres desfasados).
-- [ ] Todas las pruebas pasan.
+- [ok] `ControladorUI.puede_modificar_libros()` se renombra a `puede_modificar_biblioteca()` (ahora también cubre sesiones); una búsqueda en todo el proyecto no encuentra el nombre antiguo y `pytest` completo pasa. D-013 y D-014 del registro usan el nombre nuevo.
+- [ok] El gráfico de `estadisticas.py` y `ui_comun` comparten una sola función para crear imágenes en base64 (con la compatibilidad Flet 1.x / anteriores); no queda código duplicado.
+- [ok] `arquitectura.md` coincide con el árbol real del proyecto (sin nombres desfasados).
+- [ok] Todas las pruebas pasan.
 
 ### HU-1.10 · `PosicionDeLectura` y vectores de prueba compartidos
 
@@ -163,7 +163,7 @@ Criterios de aceptación:
 - [ ] Recorrido manual: nota con cronómetro y manual, editar, borrar, descartar la sesión con nota, borrar el libro, y ver el libro de un miembro sin notas.
 ----------------
 - Anotación al llegar a esta historia de usuario: Se corre el riesgo a que el scroll de las notas sean muy largo, por tanto propongo que: El texto de las la notas sean deplegables (acordeon o algo similar)(no es una politica de spoilers en el sentido que no tiene como fin algún gesto de "seguridad" como advertencia visual, ventana emergente u similar. Solo es una tecnica para hacer más amigable el scroll). 
-- Qué exista una cuador de busqueda, para ingresar un texto que se busque en todas las notas existentes de ese libro. 
+
 - Averiguar con la IA lo siguiente: Aunque no se implementen en este momente, entender que coste de esfuerzo y de recursos significaria agregar: Corrector ortografico en las notas, posibilidad de agregar Negritas y Cursivas. Posibilidad de: al guardar un texto como "cita textual" tenga un formato distinro (ej: centrado, con alguna otra tipografia). Estas ideas no se implementarán ahora, pero quiero entender si es un esfuerzo aceptable para una futur versión, al menos para considerarlo.
 
 ### HU-1.16 · Cierre del sprint

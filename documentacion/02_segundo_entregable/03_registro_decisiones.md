@@ -101,7 +101,7 @@ Las tres primeras son las del enmarcado del Sprint 0.1; las siguientes surgieron
 - **Decisión:** mientras hay una sesión activa (leyendo o en pausa) no se puede editar ni eliminar ningún libro, ni descartar ninguna sesión, sea del libro activo o de otro; la interfaz muestra un aviso y no abre el diálogo.
 - **Por qué:** la sesión en curso no se guarda hasta finalizar; cambiar el total de páginas o borrar el libro en ese momento la dejaría apuntando a datos que ya no valen. Además, durante la sesión se espera que el lector esté leyendo.
 - **Alternativas descartadas:** bloquear solo el libro de la sesión (más permisivo, pero deja casos raros); deshabilitar los botones sin explicación (confunde).
-- **Consecuencias:** la regla vive en la capa de interfaz, en `ControladorUI.puede_modificar_libros()`, porque el estado de la sesión en curso no pertenece al dominio ni a la persistencia. El nombre del método quedó algo estrecho ahora que también cubre sesiones (ver backlog).
+- **Consecuencias:** la regla vive en la capa de interfaz, en `ControladorUI.puede_modificar_biblioteca()`, porque el estado de la sesión en curso no pertenece al dominio ni a la persistencia.
 
 ## D-014 · Modo lectura: la app no distrae durante una sesión
 

@@ -2,7 +2,7 @@ LeerJuntos/
 ├── arquitectura.md   #este archivo
 ├── requirements.txt		#para el cliente
 ├── requirements-dev.txt  #para el desarrollo
-├── READMI.md
+├── README.md
 ├── .gitignore
 ├── .env 				#credenciales de supabase, ignorado por git
 ├── .env.example 		#se sube a github
@@ -31,7 +31,9 @@ LeerJuntos/
 │       ├── 03_registro_decisiones.md
 │       ├── 04_backlog_sprint0.1.md
 │       ├── 05_resultados_sprint0.1.md
-│       └── 06_backlog_sprint1.1.md
+│       ├── 06_backlog_sprint1.1.md
+│       ├── 07_resultados_sprint_1.1.md
+│       └── 08_backlog_sprint_1.2.md
 │
 └── app/
     ├── data/  
@@ -112,7 +114,7 @@ LeerJuntos/
     │       ├── v03_estadistica_libro.py
     │       ├── v04_estadistica_usuario.py
     │       ├── v05_ver_grupos.py
-    │       ├── v06_ver_estadistica_grupo.py
+    │       ├── v06_ver_estadisticas_grupo.py
     │       ├── v07_ver_estadistica_amigo.py
     │       ├── v08_ver_estadistica_libro_amigo.py
     │       ├── v09_chat_grupo.py
@@ -141,11 +143,11 @@ LeerJuntos/
     │   │   └── test_open_library.py
     │   │
     │   ├── presentacion/
-    │   │   └── test_cargador_portada.py
+    │   │   └── test_cargador_portadas.py
     │   │
     │   ├── persistencia/
-    │   │   ├── test_flujo_completo_sqlite.py
     │   │   ├── conftest.py                  # fixtures compartidas (memoria y SQLite)
+    │   │   ├── test_flujo_completo_sqlite.py
     │   │   ├── test_contrato_libros.py      # corre en memoria Y SQLite
     │   │   ├── test_contrato_sesiones.py    # corre en memoria Y SQLite
     │   │   ├── test_contrato_usuarios.py    # corre en memoria Y SQLite
@@ -154,6 +156,8 @@ LeerJuntos/
     │   │   └── test_conexion.py
     │   │
     │   └── dominio/
+    │       ├── test_datos_libro.py    
+    │       ├── test_arquitectura.py    
     │       ├── test_usuario.py
     │       ├── test_controlador_lectura.py
     │       ├── test_autenticacion.py

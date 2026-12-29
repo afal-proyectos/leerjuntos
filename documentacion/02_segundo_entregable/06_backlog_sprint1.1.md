@@ -21,7 +21,7 @@ Proyecto: Leer Juntos · Fase 1 de la hoja de ruta (primer sprint) · Desarrolla
 - **La portada es opcional:** si no hay o falla la descarga, el libro se guarda igual.
 - **Interfaz:** se reutilizan los componentes de `ui_comun`; sin rediseño general y sin lógica de negocio dentro de las vistas.
 - **Esquema:** no hay migración nueva; las columnas `genero` y `portada_url` ya existen.
-- **Con una sesión en curso no se modifica la biblioteca.** Mientras hay una sesión de lectura activa (cronómetro corriendo o en pausa) no se puede editar ni eliminar ningún libro ni descartar ninguna sesión, sea el activo u otro; la interfaz muestra un aviso y no abre el diálogo. La regla vive en `ControladorUI.puede_modificar_libros()` y no en el dominio, porque la sesión en curso existe solo en el estado de la interfaz y no se guarda hasta finalizar. *Por qué:* cambiar el total de páginas o borrar el libro en ese momento dejaría la sesión apuntando a datos que ya no valen, y durante la sesión se espera que el lector esté leyendo.
+- **Con una sesión en curso no se modifica la biblioteca.** Mientras hay una sesión de lectura activa (cronómetro corriendo o en pausa) no se puede editar ni eliminar ningún libro ni descartar ninguna sesión, sea el activo u otro; la interfaz muestra un aviso y no abre el diálogo. La regla vive en `ControladorUI.puede_modificar_biblioteca()` y no en el dominio, porque la sesión en curso existe solo en el estado de la interfaz y no se guarda hasta finalizar. *Por qué:* cambiar el total de páginas o borrar el libro en ese momento dejaría la sesión apuntando a datos que ya no valen, y durante la sesión se espera que el lector esté leyendo.
 - **La portada se puede cambiar pegando una URL.** El diálogo de edición tendrá un campo opcional "URL de la portada" (solo `https`), que se implementa en HU-1.7 junto con la caché. HU-1.2 ya cerró sin ese campo y conserva la `portada_url` existente. Dejarlo vacío quita la portada. *Por qué:* reutiliza la validación de `AlmacenPortadas`, no requiere selector de archivos y la URL sincroniza sin cambios en la fase 2. *Privacidad:* al guardar, la app solicita esa URL a un servidor elegido por el lector, que ve su dirección IP; no sale ningún dato de cuenta ni de lectura.
 - ⚠ **El borrado de un libro no se puede deshacer desde la app.** Aunque el borrado es lógico (D-005), la v1 no tendrá papelera ni restauración, y el diálogo de confirmación lo advierte. *(Propuesta mía: confirma o ajusta.)*
 ## Estructura objetivo
@@ -193,7 +193,7 @@ Criterios de aceptación:
 - Limpieza de portadas huérfanas.
 - Cuenta en la nube, sincronización, grupos, chat y recordatorios (fases 2 a 5).
 - Cualquier trabajo de la versión Android.
-- **Modo lectura (cuando las funciones de la fase 1 estén completas).** Mientras hay una sesión activa, leyendo o en pausa, se desactivan todos los demás botones de la app: no se pueden agregar libros ni navegar. Solo quedan los controles de la sesión (pausa/reanudar y fin de sesión). *Por qué:* la pausa es una interrupción momentánea y la app, que busca fomentar la lectura, no debe convertirse en una distracción durante la lectura en curso. Se implementa centralizando el bloqueo en `ControladorUI._actualizar_barra()`; `puede_modificar_libros()` se mantiene como segunda barrera.
+- **Modo lectura (cuando las funciones de la fase 1 estén completas).** Mientras hay una sesión activa, leyendo o en pausa, se desactivan todos los demás botones de la app: no se pueden agregar libros ni navegar. Solo quedan los controles de la sesión (pausa/reanudar y fin de sesión). *Por qué:* la pausa es una interrupción momentánea y la app, que busca fomentar la lectura, no debe convertirse en una distracción durante la lectura en curso. Se implementa centralizando el bloqueo en `ControladorUI._actualizar_barra()`; `puede_modificar_biblioteca()` se mantiene como segunda barrera.
 - **Restaurar libros borrados** (papelera): fuera de la v1.
 - Cambiar la portada eligiendo otra desde el catálogo de Open Library (requiere miniaturas en los resultados de búsqueda).
 - Subir una portada propia desde el dispositivo (no sincroniza sin Supabase Storage; reabriría una decisión del brief).
@@ -229,5 +229,5 @@ Criterios de aceptación:
 **D-014 · Modo lectura: la app no distrae durante una sesión**
 - **Decisión:** con una sesión activa, incluida la pausa, se desactivan todos los controles salvo los de la sesión. Se implementa al completar las funciones de la fase 1.
 - **Por qué:** coherente con el principio de fomentar el hábito; la pausa es una interrupción momentánea, no un permiso para usar la app.
-- **Consecuencias:** el bloqueo se centraliza en `_actualizar_barra()`; `puede_modificar_libros()` queda como segunda barrera.
+- **Consecuencias:** el bloqueo se centraliza en `_actualizar_barra()`; `puede_modificar_biblioteca()` queda como segunda barrera.
 
