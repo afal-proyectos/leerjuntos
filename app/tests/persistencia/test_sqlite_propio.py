@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 import pytest
 
 from dominio.models_libro import Libro
+from dominio.models_nota import NotaSesion
 from dominio.models_sesion import SesionLectura
 from dominio.models_usuario import Usuario
 from dominio.seguridad import encriptar_contrasena
@@ -163,3 +164,47 @@ def test_la_contrasena_se_guarda_solo_como_hash(sqlite, fila):
     assert fila(
         sqlite.db_path, "SELECT clave_hash FROM usuarios WHERE apodo = 'Lucas'"
     )[0] == encriptar_contrasena("clave123")
+
+
+# --- notas ---
+def nota_guardada(repos):
+    repos.libros.guardar_libro(libro())
+    s = sesion()
+    repos.sesiones.registrar_sesion(s)
+    n = NotaSesion(sesion_id=s.id_sesion, usuario_id="u1", texto="Idea")
+    repos.notas.guardar_nota(n)
+    return n
+
+
+def columna_nota(fila, db, columna, id_nota):
+    # `columna` es un nombre fijo escrito en estas pruebas, no texto del usuario
+    sql = f"SELECT {columna} FROM notas_sesion WHERE id_nota = ?"
+    return fila(db, sql, (id_nota,))[0]
+
+
+def test_editar_nota_cambia_updated_at(sqlite_lectores, fila):
+    repos, db = sqlite_lectores, sqlite_lectores.db_path
+    n = nota_guardada(repos)
+    antes = columna_nota(fila, db, "updated_at", n.id_nota)
+
+    n.cambiar_texto("Otra idea")
+    repos.notas.guardar_nota(n)
+
+    assert columna_nota(fila, db, "updated_at", n.id_nota) != antes
+
+
+def test_borrar_nota_marca_deleted_at_y_la_fila_sigue_en_la_tabla(
+    sqlite_lectores, fila
+):
+    repos, db = sqlite_lectores, sqlite_lectores.db_path
+    n = nota_guardada(repos)
+
+    repos.notas.borrar_nota(n.id_nota)
+
+    assert columna_nota(fila, db, "deleted_at", n.id_nota) is not None
+
+
+def test_nota_de_sesion_inexistente_lanza_error_de_integridad(sqlite_lectores):
+    n = NotaSesion(sesion_id="no-existe", usuario_id="u1", texto="Idea")
+    with pytest.raises(sqlite3.IntegrityError):
+        sqlite_lectores.notas.guardar_nota(n)

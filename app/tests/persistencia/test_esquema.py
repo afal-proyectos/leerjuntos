@@ -59,6 +59,7 @@ def columnas(conn, tabla):
         ("usuarios", "id_usuario"),
         ("libros", "id_libro"),
         ("sesiones_lectura", "id_sesion"),
+        ("notas_sesion", "id_nota"),
     ],
 )
 def test_clave_primaria_es_texto(conn, tabla, clave):
@@ -66,7 +67,9 @@ def test_clave_primaria_es_texto(conn, tabla, clave):
     assert col[2] == "TEXT" and col[5] == 1  # tipo y pk
 
 
-@pytest.mark.parametrize("tabla", ["usuarios", "libros", "sesiones_lectura"])
+@pytest.mark.parametrize(
+    "tabla", ["usuarios", "libros", "sesiones_lectura", "notas_sesion"]
+)
 def test_columnas_de_sincronizacion(conn, tabla):
     cols = columnas(conn, tabla)
     assert cols["updated_at"][3] == 1  # NOT NULL
@@ -94,6 +97,10 @@ def test_claves_foraneas_declaradas(conn):
         ("libro_id", "libros"),
         ("usuario_id", "usuarios"),
     }
+    assert destinos("notas_sesion") == {
+        ("sesion_id", "sesiones_lectura"),
+        ("usuario_id", "usuarios"),
+    }
 
 
 def test_clave_foranea_se_hace_cumplir(conn):
@@ -116,6 +123,8 @@ def test_indices_requeridos(conn):
         "idx_libros_usuario",
         "idx_sesiones_libro",
         "idx_sesiones_usuario",
+        "ux_notas_sesion_activa",
+        "idx_notas_usuario",
     } <= indices
 
 
@@ -141,3 +150,32 @@ def test_sesion_rechaza_estado_invalido_y_pagina_final_menor(conn):
         insertar_sesion(conn, id_sesion="s2", estado="OTRO")
     with pytest.raises(sqlite3.IntegrityError):
         insertar_sesion(conn, id_sesion="s3", inicio=30, fin=10)
+
+
+def insertar_nota(conn, id_nota="n1", texto="Idea", borrada=None):
+    conn.execute(
+        "INSERT INTO notas_sesion (id_nota, sesion_id, usuario_id, texto, "
+        "updated_at, deleted_at) VALUES (?, 's1', 'u1', ?, ?, ?)",
+        (id_nota, texto, AHORA, borrada),
+    )
+
+
+@pytest.fixture
+def con_sesion(conn):
+    insertar_usuario(conn)
+    insertar_libro(conn)
+    insertar_sesion(conn)
+    return conn
+
+
+@pytest.mark.parametrize("texto", ["", "   ", "\n\t"])
+def test_nota_rechaza_texto_vacio(con_sesion, texto):
+    with pytest.raises(sqlite3.IntegrityError):
+        insertar_nota(con_sesion, texto=texto)
+
+
+def test_una_sola_nota_activa_por_sesion_en_la_base(con_sesion):
+    insertar_nota(con_sesion, "n1", borrada=AHORA)
+    insertar_nota(con_sesion, "n2")  # la borrada no cuenta
+    with pytest.raises(sqlite3.IntegrityError):
+        insertar_nota(con_sesion, "n3")

@@ -95,14 +95,14 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] `dominio/models_nota.py` define `NotaSesion(sesion_id, usuario_id, texto, id_nota=None)` con UUID generado por el cliente.
-- [ ] El texto se limpia (espacios en los extremos) y se rechaza (`ValueError`, mensaje legible) si queda vacío o supera `MAX_CARACTERES_NOTA`. `cambiar_texto(texto)` aplica las mismas reglas.
-- [ ] `dominio/puertos/repositorio_notas.py` declara: `guardar_nota`, `obtener_notas(libro_id)` y `borrar_nota`, cada uno con docstring de contrato.
-- [ ] `guardar_nota` crea o actualiza la nota y devuelve `False` si la sesión ya tiene otra nota activa (como el apodo repetido de usuarios). Guardar una nota borrada no la revive.
-- [ ] `obtener_notas(libro_id)` devuelve las notas activas de sesiones activas de libros activos, en orden de creación.
-- [ ] `borrar_nota` es borrado lógico: devuelve `True` si borró, `False` si no existe o ya estaba borrada.
-- [ ] `persistencia/memoria/notas.py` implementa el puerto (recibe el repositorio de sesiones para ocultar las notas de sesiones descartadas o de libros borrados) y devuelve copias.
-- [ ] Una búsqueda de `import` en `dominio/` no muestra `persistencia`, `flet`, `supabase`, `sqlite3`, `urllib` ni `http`.
+- [ok] `dominio/models_nota.py` define `NotaSesion(sesion_id, usuario_id, texto, id_nota=None)` con UUID generado por el cliente.
+- [ok] El texto se limpia (espacios en los extremos) y se rechaza (`ValueError`, mensaje legible) si queda vacío o supera `MAX_CARACTERES_NOTA`. `cambiar_texto(texto)` aplica las mismas reglas.
+- [ok] `dominio/puertos/repositorio_notas.py` declara: `guardar_nota`, `obtener_notas(libro_id)` y `borrar_nota`, cada uno con docstring de contrato.
+- [ok] `guardar_nota` crea o actualiza la nota y devuelve `False` si la sesión ya tiene otra nota activa (como el apodo repetido de usuarios). Guardar una nota borrada no la revive.
+- [ok] `obtener_notas(libro_id)` devuelve las notas activas de sesiones activas de libros activos, en orden de creación.
+- [ok] `borrar_nota` es borrado lógico: devuelve `True` si borró, `False` si no existe o ya estaba borrada.
+- [ok] `persistencia/memoria/notas.py` implementa el puerto (recibe el repositorio de sesiones para ocultar las notas de sesiones descartadas o de libros borrados) y devuelve copias.
+- [ok] Una búsqueda de `import` en `dominio/` no muestra `persistencia`, `flet`, `supabase`, `sqlite3`, `urllib` ni `http`.
 
 ### HU-1.12 · Migración 002 y adaptador SQLite de notas
 
@@ -110,15 +110,15 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] `002_notas_sesion.sql` crea `notas_sesion`: `id_nota` (UUID `TEXT`, clave primaria), `sesion_id` y `usuario_id` (claves foráneas), `texto` (no vacío), `updated_at` y `deleted_at`. Hay un índice único parcial de `sesion_id` para notas activas (una nota activa por sesión) e índice por `usuario_id`.
-- [ ] La base queda en la versión 2; aplicar las migraciones dos veces no produce errores. Las pruebas que comprueban la versión 1 se actualizan.
-- [ ] `persistencia/sqlite/notas.py` implementa todo el puerto con consultas parametrizadas y una única función de mapeo fila → `NotaSesion`.
-- [ ] `obtener_notas` junta la nota con su sesión y su libro, y oculta las de sesiones descartadas o libros borrados (las filas se conservan, D-005).
-- [ ] `tests/persistencia/conftest.py` suma el repositorio de notas a la fixture `repos` (memoria y SQLite).
-- [ ] `test_contrato_notas.py` corre contra memoria **y** SQLite: guardar y recuperar, una nota por sesión, copia al leer, solo las notas del libro pedido, borrado lógico, no revivir, y ocultar al descartar una sesión o borrar el libro.
-- [ ] Pruebas propias de SQLite: `updated_at` cambia al actualizar, `deleted_at` queda marcado con la fila conservada, y una sesión inexistente produce error de integridad.
-- [ ] `test_esquema.py` cubre la tabla nueva (clave primaria de texto, columnas de sincronización, claves foráneas).
-- [ ] `data_esquema/esquema_sqlite.sql` refleja la migración 002.
+- [ok] `002_notas_sesion.sql` crea `notas_sesion`: `id_nota` (UUID `TEXT`, clave primaria), `sesion_id` y `usuario_id` (claves foráneas), `texto` (no vacío), `updated_at` y `deleted_at`. Hay un índice único parcial de `sesion_id` para notas activas (una nota activa por sesión) e índice por `usuario_id`.
+- [ok] La base queda en la versión 2; aplicar las migraciones dos veces no produce errores. Las pruebas que comprueban la versión 1 se actualizan.
+- [ok] `persistencia/sqlite/notas.py` implementa todo el puerto con consultas parametrizadas y una única función de mapeo fila → `NotaSesion`.
+- [ok] `obtener_notas` junta la nota con su sesión y su libro, y oculta las de sesiones descartadas o libros borrados (las filas se conservan, D-005).
+- [ok] `tests/persistencia/conftest.py` suma el repositorio de notas a la fixture `repos` (memoria y SQLite).
+- [ok] `test_contrato_notas.py` corre contra memoria **y** SQLite: guardar y recuperar, una nota por sesión, copia al leer, solo las notas del libro pedido, borrado lógico, no revivir, y ocultar al descartar una sesión o borrar el libro.
+- [ok] Pruebas propias de SQLite: `updated_at` cambia al actualizar, `deleted_at` queda marcado con la fila conservada, y una sesión inexistente produce error de integridad.
+- [ok] `test_esquema.py` cubre la tabla nueva (clave primaria de texto, columnas de sincronización, claves foráneas).
+- [ok] `data_esquema/esquema_sqlite.sql` refleja la migración 002.
 
 ### HU-1.13 · Servicio `ServicioNotasSesion`
 

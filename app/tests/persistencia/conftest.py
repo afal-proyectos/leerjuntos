@@ -4,13 +4,16 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from dominio.models_usuario import Usuario
 from dominio.puertos.repositorio_libros import RepositorioLibros
+from dominio.puertos.repositorio_notas import RepositorioNotas
 from dominio.puertos.repositorio_sesiones import RepositorioSesiones
 from dominio.puertos.repositorio_usuarios import RepositorioUsuarios
 from persistencia.memoria.libros import RepositorioLibrosMemoria
+from persistencia.memoria.notas import RepositorioNotasMemoria
 from persistencia.memoria.sesiones import RepositorioSesionesMemoria
 from persistencia.memoria.usuarios import RepositorioUsuariosMemoria
 from persistencia.sqlite.conexion import aplicar_migraciones, transaccion
 from persistencia.sqlite.libros import RepositorioLibrosSQLite
+from persistencia.sqlite.notas import RepositorioNotasSQLite
 from persistencia.sqlite.sesiones import RepositorioSesionesSQLite
 from persistencia.sqlite.usuarios import RepositorioUsuariosSQLite
 
@@ -28,20 +31,23 @@ class RelojFalso:
 
 @dataclass
 class Repos:
-    """Los tres repositorios de un mismo almacenamiento (memoria o SQLite)."""
+    """Los repositorios de un mismo almacenamiento (memoria o SQLite)."""
 
     libros: RepositorioLibros
     sesiones: RepositorioSesiones
     usuarios: RepositorioUsuarios
+    notas: RepositorioNotas
     db_path: str | None = None  # solo SQLite
 
 
 def _crear_memoria() -> Repos:
     libros = RepositorioLibrosMemoria()
+    sesiones = RepositorioSesionesMemoria(repo_libros=libros)
     return Repos(
         libros=libros,
-        sesiones=RepositorioSesionesMemoria(repo_libros=libros),
+        sesiones=sesiones,
         usuarios=RepositorioUsuariosMemoria(),
+        notas=RepositorioNotasMemoria(sesiones),
     )
 
 
@@ -53,6 +59,7 @@ def _crear_sqlite(tmp_path) -> Repos:
         libros=RepositorioLibrosSQLite(ruta, reloj=reloj),
         sesiones=RepositorioSesionesSQLite(ruta, reloj=reloj),
         usuarios=RepositorioUsuariosSQLite(ruta, reloj=reloj),
+        notas=RepositorioNotasSQLite(ruta, reloj=reloj),
         db_path=ruta,
     )
 

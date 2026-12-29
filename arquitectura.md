@@ -13,7 +13,7 @@ LeerJuntos/
 │   └── vectores/
 │       └── posicion_de_lectura.json
 │
-├── data_esquema/     #los esquemas sql también son documentación, pero se apartan por temas de claridad y naturaleza de información
+├── data_esquema/     #los esquemas sql también son documentación.
 │   ├── esquema_sqlite.sql
 │   └── esquema_supabase.sql
 │
@@ -62,7 +62,8 @@ LeerJuntos/
     │   │   ├── puertos/
     │   │   │    ├── __init__.py 
     │   │   │	 ├── almacen_portadas.py     
-    │   │   │	 ├── catalogo_libros.py    
+    │   │   │	 ├── catalogo_libros.py   
+    │   │   │	 ├── repositorio_notas.py     
     │   │   │	 ├── repositorio_grupos.py
     │   │   │    ├── repositorio_libros.py
     │   │   │    ├── repositorio_mensajes.py
@@ -70,6 +71,7 @@ LeerJuntos/
     │   │   │    └── repositorio_usuarios.py                
     │   │   │    
     │   │   ├── __init__.py
+    │   │   ├── models_notas.py    
     │   │   ├── models_datos_libro.py
     │   │   ├── models_miembro.py
     │   │   ├── models_grupo.py
@@ -91,6 +93,7 @@ LeerJuntos/
     │   ├── persistencia/   
     │   │   ├── memoria/  
     │   │   │   ├── __init__.py
+    │   │   │   ├── notas.py    
     │   │   │   ├── sesiones.py
     │   │   │   ├── usuarios.py
     │   │   │   └── libros.py    
@@ -99,7 +102,8 @@ LeerJuntos/
     │   │   │   ├── migraciones/
     │   │   │   │   └── 001_esquema_inicial.sql   #Esquema Sqlite3
     │   │   │   │
-    │   │   │   ├── __init__.py
+    │   │   │   ├── __init__.py  #adaptadores
+    │   │   │   ├── notas.py    
     │   │   │   ├── usuarios.py
     │   │   │   ├── sesiones.py
     │   │   │   ├── libros.py
@@ -153,6 +157,7 @@ LeerJuntos/
     │   │
     │   ├── persistencia/
     │   │   ├── conftest.py                  # fixtures compartidas (memoria y SQLite)
+    │   │   ├── test_contrato_notas.py
     │   │   ├── test_flujo_completo_sqlite.py
     │   │   ├── test_contrato_libros.py      # corre en memoria Y SQLite
     │   │   ├── test_contrato_sesiones.py    # corre en memoria Y SQLite
@@ -162,6 +167,7 @@ LeerJuntos/
     │   │   └── test_conexion.py
     │   │
     │   └── dominio/
+    │       ├── test_nota.py    
     │       ├── test_posicion_de_lectura.py      
     │       ├── test_datos_libro.py    
     │       ├── test_arquitectura.py    
