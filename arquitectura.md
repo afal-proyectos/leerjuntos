@@ -82,6 +82,7 @@ LeerJuntos/
     │   │   ├── models_posicion.py                
     │   │   ├── controlador_lectura.py      
     │   │   ├── seguridad.py
+    │   │   ├── servicio_notas_sesion.py    
     │   │   ├── servicio_metricas_genero.py
     │   │   ├── servicio_sesion_manual.py
     │   │   ├── calcular_proyecciones.py
@@ -167,6 +168,7 @@ LeerJuntos/
     │   │   └── test_conexion.py
     │   │
     │   └── dominio/
+    │       ├── test_servicio_notas_sesion    
     │       ├── test_nota.py    
     │       ├── test_posicion_de_lectura.py      
     │       ├── test_datos_libro.py    

@@ -1,0 +1,48 @@
+from dominio.models_nota import NotaSesion
+from dominio.models_sesion import EstadoSesion, SesionLectura
+from dominio.puertos.repositorio_notas import RepositorioNotas
+
+
+class ServicioNotasSesion:
+    """Reglas de las notas privadas de las sesiones de lectura."""
+
+    def __init__(self, repo_notas: RepositorioNotas):
+        self.repo_notas = repo_notas
+
+    def agregar_nota(self, sesion: SesionLectura, texto: str) -> NotaSesion:
+        """Crea y guarda la nota de una sesión ya guardada.
+
+        Lanza ValueError (mensaje legible) si la sesión no está guardada, el texto
+        no es válido o la sesión ya tiene nota.
+        """
+        if sesion.estado != EstadoSesion.GUARDADA:
+            raise ValueError("Solo se puede anotar una sesión guardada.")
+
+        nota = NotaSesion(
+            sesion_id=sesion.id_sesion, usuario_id=sesion.usuario_id, texto=texto
+        )
+        if not self.repo_notas.guardar_nota(nota):
+            raise ValueError("Esta sesión ya tiene una nota.")
+        return nota
+
+    def editar_nota(self, nota: NotaSesion, texto: str) -> bool:
+        """Cambia el texto. Devuelve False si la nota fue borrada.
+
+        Lanza ValueError si el texto no es válido. `nota` solo cambia si se guardó.
+        """
+        editada = NotaSesion(
+            id_nota=nota.id_nota,
+            sesion_id=nota.sesion_id,
+            usuario_id=nota.usuario_id,
+            texto=texto,
+        )
+        if not self.repo_notas.guardar_nota(editada):
+            return False
+        nota.cambiar_texto(editada.texto)
+        return True
+
+    def borrar_nota(self, id_nota: str) -> bool:
+        return self.repo_notas.borrar_nota(id_nota)
+
+    def obtener_notas(self, libro_id: str) -> list[NotaSesion]:
+        return self.repo_notas.obtener_notas(libro_id)

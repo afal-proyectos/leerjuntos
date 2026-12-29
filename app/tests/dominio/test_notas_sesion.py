@@ -1,0 +1,102 @@
+from types import SimpleNamespace
+
+import pytest
+from dominio.controlador_lectura import ControladorLectura
+from dominio.models_nota import MAX_CARACTERES_NOTA
+from dominio.servicio_notas_sesion import ServicioNotasSesion
+from persistencia.memoria.libros import RepositorioLibrosMemoria
+from persistencia.memoria.notas import RepositorioNotasMemoria
+from persistencia.memoria.sesiones import RepositorioSesionesMemoria
+
+
+@pytest.fixture
+def app():
+    libros = RepositorioLibrosMemoria()
+    sesiones = RepositorioSesionesMemoria(repo_libros=libros)
+    ctrl = ControladorLectura(libros, sesiones)
+    libro = ctrl.registrar_libro("u1", "Quijote", "Cervantes", "Novela", 200)
+    sesion = ctrl.iniciar_sesion_lectura(libro.id_libro, "u1", 0)
+    return SimpleNamespace(
+        ctrl=ctrl,
+        libro=libro,
+        sesion=sesion,
+        servicio=ServicioNotasSesion(RepositorioNotasMemoria(sesiones)),
+    )
+
+
+@pytest.fixture
+def guardada(app):
+    app.ctrl.finalizar_y_guardar_sesion(app.sesion, 20)
+    return app
+
+
+def textos(app):
+    return [n.texto for n in app.servicio.obtener_notas(app.libro.id_libro)]
+
+
+def test_agrega_la_nota_sin_los_espacios_sobrantes(guardada):
+    nota = guardada.servicio.agregar_nota(guardada.sesion, "  Una idea \n")
+
+    assert (nota.sesion_id, nota.usuario_id) == (guardada.sesion.id_sesion, "u1")
+    assert textos(guardada) == ["Una idea"]
+
+
+def test_rechaza_una_sesion_sin_guardar(app):
+    with pytest.raises(ValueError, match="guardada"):
+        app.servicio.agregar_nota(app.sesion, "Idea")
+    assert textos(app) == []
+
+
+def test_acepta_el_maximo_exacto(guardada):
+    justo = "a" * MAX_CARACTERES_NOTA
+    guardada.servicio.agregar_nota(guardada.sesion, justo)
+    assert textos(guardada) == [justo]
+
+
+@pytest.mark.parametrize("texto", ["", "   ", "a" * (MAX_CARACTERES_NOTA + 1)])
+def test_rechaza_un_texto_no_valido_al_agregar(guardada, texto):
+    with pytest.raises(ValueError):
+        guardada.servicio.agregar_nota(guardada.sesion, texto)
+    assert textos(guardada) == []
+
+
+def test_rechaza_una_segunda_nota(guardada):
+    guardada.servicio.agregar_nota(guardada.sesion, "uno")
+    with pytest.raises(ValueError, match="ya tiene"):
+        guardada.servicio.agregar_nota(guardada.sesion, "dos")
+    assert textos(guardada) == ["uno"]
+
+
+def test_edita_la_nota(guardada):
+    nota = guardada.servicio.agregar_nota(guardada.sesion, "antes")
+
+    assert guardada.servicio.editar_nota(nota, "  después ") is True
+    assert nota.texto == "después"
+    assert textos(guardada) == ["después"]
+
+
+def test_editar_con_texto_no_valido_no_cambia_nada(guardada):
+    nota = guardada.servicio.agregar_nota(guardada.sesion, "antes")
+
+    with pytest.raises(ValueError):
+        guardada.servicio.editar_nota(nota, "  ")
+
+    assert nota.texto == "antes"
+    assert textos(guardada) == ["antes"]
+
+
+def test_borrar_y_luego_editar_devuelve_false(guardada):
+    nota = guardada.servicio.agregar_nota(guardada.sesion, "antes")
+
+    assert guardada.servicio.borrar_nota(nota.id_nota) is True
+    assert guardada.servicio.editar_nota(nota, "después") is False
+    assert nota.texto == "antes"
+    assert textos(guardada) == []
+
+
+def test_descartar_la_sesion_oculta_su_nota(guardada):
+    guardada.servicio.agregar_nota(guardada.sesion, "Idea")
+
+    guardada.ctrl.descartar_sesion(guardada.sesion.id_sesion)
+
+    assert textos(guardada) == []

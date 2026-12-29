@@ -126,12 +126,12 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] `dominio/servicio_notas_sesion.py` recibe solo `RepositorioNotas`.
-- [ ] `agregar_nota(sesion, texto)` devuelve la nota guardada. Rechaza (`ValueError` con mensaje legible): una sesión que no está guardada, un texto vacío o demasiado largo, y una sesión que ya tiene nota.
-- [ ] `editar_nota(nota, texto)` aplica las mismas reglas de texto y devuelve `False` si la nota ya no existe.
-- [ ] `borrar_nota(id_nota)` y `obtener_notas(libro_id)` delegan en el puerto.
-- [ ] Las pruebas usan los repositorios en memoria e incluyen: texto con espacios sobrantes, exactamente en el máximo y un carácter por encima, sesión sin guardar y nota duplicada.
-- [ ] Descartar una sesión con nota (`descartar_sesion`) oculta la nota sin cambiar `ControladorLectura`.
+- [ok] `dominio/servicio_notas_sesion.py` recibe solo `RepositorioNotas`.
+- [ok] `agregar_nota(sesion, texto)` devuelve la nota guardada. Rechaza (`ValueError` con mensaje legible): una sesión que no está guardada, un texto vacío o demasiado largo, y una sesión que ya tiene nota.
+- [ok] `editar_nota(nota, texto)` aplica las mismas reglas de texto y devuelve `False` si la nota ya no existe.
+- [ok] `borrar_nota(id_nota)` y `obtener_notas(libro_id)` delegan en el puerto.
+- [ok] Las pruebas usan los repositorios en memoria e incluyen: texto con espacios sobrantes, exactamente en el máximo y un carácter por encima, sesión sin guardar y nota duplicada.
+- [ok] Descartar una sesión con nota (`descartar_sesion`) oculta la nota sin cambiar `ControladorLectura`.
 
 ### HU-1.14 · Escribir una nota al cerrar una sesión
 
