@@ -10,6 +10,7 @@ from presentacion.ui_comun import (
     ROJO,
     VERDEHARRY,
     boton,
+    campo_nota,
     contenido_boton,
     tarjeta,
     texto,
@@ -266,6 +267,7 @@ def dialogo_pagina_final(ui, al_terminar) -> ft.AlertDialog:
         autofocus=True,
         color=AZULHARRY,
     )
+    nota, bloque_nota = campo_nota()
     error = ft.Text("", color=ROJO, size=12)
 
     def aceptar(e) -> None:
@@ -276,7 +278,7 @@ def dialogo_pagina_final(ui, al_terminar) -> ft.AlertDialog:
             error.value = f"La página debe estar entre {sesion.pagina_inicio} y {libro.total_paginas}."
         else:
             try:
-                ui.finalizar_sesion(pagina)
+                ui.finalizar_sesion(pagina, nota.value or "")
             except ValueError as ex:
                 error.value = str(ex)
             else:
@@ -300,7 +302,12 @@ def dialogo_pagina_final(ui, al_terminar) -> ft.AlertDialog:
             text_align=ft.TextAlign.CENTER,
             weight=ft.FontWeight.BOLD,
         ),
-        content=ft.Column([campo, error], tight=True),
+        content=ft.Column(
+            [campo, bloque_nota, error],
+            tight=True,
+            width=300,
+            scroll=ft.ScrollMode.AUTO,
+        ),
         actions=[
             ft.Row(
                 controls=[

@@ -16,6 +16,7 @@ from dominio.puertos.almacen_portadas import AlmacenPortadas
 from dominio.puertos.catalogo_libros import CatalogoLibros
 from dominio.puertos.repositorio_usuarios import RepositorioUsuarios
 from dominio.servicio_gestor_grupo import GestorGrupos
+from dominio.servicio_notas_sesion import ServicioNotasSesion
 
 from presentacion.cargador_portadas import CargadorPortadas
 from presentacion.ui_comun import AZULHARRY, BLANCO, NARANJOHARRY, VERDEHARRY, boton
@@ -35,6 +36,7 @@ class ControladorUI:
         repo_usuarios: RepositorioUsuarios,
         catalogo: CatalogoLibros,
         almacen_portadas: AlmacenPortadas,
+        servicio_notas: ServicioNotasSesion,
     ):
 
         self.controlador = controlador
@@ -43,6 +45,7 @@ class ControladorUI:
         self.gestor_grupos = gestor_grupos  # GestorGrupos (dominio); None = sin grupos
         self.repo_usuarios = repo_usuarios
         self.catalogo = catalogo
+        self.servicio_notas = servicio_notas
         self.portadas = CargadorPortadas(almacen_portadas)
         # Estado
         self.usuario: dict | None = None
@@ -320,13 +323,17 @@ class ControladorUI:
         elif self.sesion.estado == EstadoSesion.PAUSADA:
             self.sesion.reanudar()
 
-    def finalizar_sesion(self, pagina_fin: int) -> None:
-        resultado = self.controlador.finalizar_y_guardar_sesion(self.sesion, pagina_fin)
+    def finalizar_sesion(self, pagina_fin: int, texto_nota: str = "") -> None:
+        # La nota se valida antes: si no sirve, tampoco se guarda la sesión
+        self.servicio_notas.validar_nota_opcional(texto_nota)
+        sesion = self.sesion
+        resultado = self.controlador.finalizar_y_guardar_sesion(sesion, pagina_fin)
         met = resultado["metricas_sesion"]
         self.mensaje = (
             f"Sesión guardada: {met['paginas_leidas']} págs en "
             f"{met['minutos_netos']} min ({met['velocidad_ppm']} págs/min)."
         )
+        self.mensaje += self.servicio_notas.agregar_nota_opcional(sesion, texto_nota)
         self.sesion = None
         self._parar.set()
 

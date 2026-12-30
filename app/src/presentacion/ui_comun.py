@@ -4,6 +4,7 @@ import base64
 import inspect
 
 import flet as ft
+from dominio.models_nota import MAX_CARACTERES_NOTA
 
 VERDEHARRY = "#118d42"
 NARANJOHARRY = "#D59304"
@@ -185,3 +186,17 @@ def portada_libro(ui, libro, ancho: int = 48, alto: int = 72) -> ft.Control:
     if not ruta and libro.portada_url:
         ui.portadas.pedir(libro, al_descargar)
     return marco
+
+
+def campo_nota() -> tuple[ft.TextField, ft.Control]:
+    """Campo opcional de la nota de sesión: (campo, bloque con su leyenda)."""
+    campo = ft.TextField(
+        label="Nota de la sesión (opcional)",
+        multiline=True,
+        min_lines=2,
+        max_lines=4,
+        max_length=MAX_CARACTERES_NOTA,
+        color=AZULHARRY,
+    )
+    leyenda = texto("Solo tú puedes verla", 11, color=AZULHARRY)
+    return campo, ft.Column([campo, leyenda], spacing=2, tight=True)

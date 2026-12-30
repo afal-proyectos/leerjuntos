@@ -16,11 +16,13 @@ RUTA_PORTADAS = os.path.join(BASE, "data", "portadas")
 from dominio.controlador_lectura import ControladorLectura
 from dominio.servicio_autenticacion import ServicioAutenticacion
 from dominio.servicio_gestor_grupo import GestorGrupos
+from dominio.servicio_notas_sesion import ServicioNotasSesion
 from externos.open_library import CatalogoOpenLibrary
 from externos.portadas_locales import AlmacenPortadasLocal
 from persistencia.repo_json import RepositorioJSON
 from persistencia.sqlite.conexion import aplicar_migraciones
 from persistencia.sqlite.libros import RepositorioLibrosSQLite
+from persistencia.sqlite.notas import RepositorioNotasSQLite
 from persistencia.sqlite.sesiones import RepositorioSesionesSQLite
 from persistencia.sqlite.usuarios import RepositorioUsuariosSQLite
 from presentacion.app_flet import ControladorUI
@@ -37,6 +39,7 @@ def main():
     repo_libros = RepositorioLibrosSQLite(RUTA_SQLITE)
     repo_sesiones = RepositorioSesionesSQLite(RUTA_SQLITE)
     repo_usuarios = RepositorioUsuariosSQLite(RUTA_SQLITE)
+    repo_notas = RepositorioNotasSQLite(RUTA_SQLITE)
     # Grupos y mensajes siguen en JSON hasta las fases 3 y 4
     repo_grupos = RepositorioJSON(ruta_base=RUTA_JSON)
 
@@ -47,6 +50,7 @@ def main():
         repo_libros=repo_libros, repo_sesiones=repo_sesiones
     )
     servicio_auth = ServicioAutenticacion(repo_usuarios=repo_usuarios)
+    servicio_notas = ServicioNotasSesion(repo_notas=repo_notas)
     gestor_grupos = GestorGrupos(repo_grupos=repo_grupos, repo_mensajes=repo_grupos)
     # Catálogo externo: solo se consulta cuando el lector pulsa "Buscar"
     catalogo = CatalogoOpenLibrary(contacto=CONTACTO_CATALOGO)
@@ -62,6 +66,7 @@ def main():
             repo_usuarios=repo_usuarios,
             catalogo=catalogo,
             almacen_portadas=almacen_portadas,
+            servicio_notas=servicio_notas,
         )
         app_flet.main(page)
 

@@ -100,3 +100,37 @@ def test_descartar_la_sesion_oculta_su_nota(guardada):
     guardada.ctrl.descartar_sesion(guardada.sesion.id_sesion)
 
     assert textos(guardada) == []
+
+
+@pytest.mark.parametrize("texto", ["", "  \n ", None])
+def test_sin_texto_no_hay_nota_ni_aviso(guardada, texto):
+    guardada.servicio.validar_nota_opcional(texto)
+    assert guardada.servicio.agregar_nota_opcional(guardada.sesion, texto) == ""
+    assert textos(guardada) == []
+
+
+def test_valida_la_nota_antes_de_tener_sesion_guardada(app):
+    app.servicio.validar_nota_opcional("Idea")
+    with pytest.raises(ValueError, match="2000"):
+        app.servicio.validar_nota_opcional("a" * (MAX_CARACTERES_NOTA + 1))
+
+
+def test_la_nota_opcional_se_guarda_y_lo_avisa(guardada):
+    aviso = guardada.servicio.agregar_nota_opcional(guardada.sesion, "Idea")
+
+    assert aviso == " Nota guardada."
+    assert textos(guardada) == ["Idea"]
+
+
+def test_si_la_base_falla_lo_avisa_sin_lanzar_error(guardada):
+    def fallar(nota):
+        raise OSError("disco lleno")
+
+    guardada.servicio.repo_notas.guardar_nota = fallar
+
+    aviso = guardada.servicio.agregar_nota_opcional(guardada.sesion, "Idea")
+
+    assert aviso == " La nota no se pudo guardar."
+    assert (
+        len(guardada.ctrl.repo_sesiones.obtener_sesiones(guardada.libro.id_libro)) == 1
+    )

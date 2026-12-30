@@ -139,14 +139,14 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] El diálogo "Última página de la sesión" y el de "Agregar sesión sin cronómetro" tienen un campo opcional "Nota de la sesión" (varias líneas, `max_length` tomado del dominio) con la leyenda "Solo tú puedes verla".
-- [ ] Sin texto (o solo espacios) no se crea ninguna nota.
-- [ ] La nota se valida **antes** de guardar la sesión: si no es válida, no se guarda nada y el diálogo muestra el mensaje.
-- [ ] Con nota válida se guardan la sesión y la nota, y el aviso del inicio lo indica.
-- [ ] Si la sesión se guardó pero la nota falla (error de la base), la sesión se conserva y el aviso dice que la nota no se pudo guardar.
-- [ ] Cancelar no guarda nada, como hoy.
-- [ ] `ControladorUI` recibe `ServicioNotasSesion` y `main.py` lo compone; las vistas no contienen reglas de negocio.
-- [ ] La nota persiste al cerrar y volver a abrir la app.
+- [ok] El diálogo "Última página de la sesión" y el de "Agregar sesión sin cronómetro" tienen un campo opcional "Nota de la sesión" (varias líneas, `max_length` tomado del dominio) con la leyenda "Solo tú puedes verla".
+- [ok] Sin texto (o solo espacios) no se crea ninguna nota.
+- [ok] La nota se valida **antes** de guardar la sesión: si no es válida, no se guarda nada y el diálogo muestra el mensaje.
+- [ok] Con nota válida se guardan la sesión y la nota, y el aviso del inicio lo indica.
+- [ok] Si la sesión se guardó pero la nota falla (error de la base), la sesión se conserva y el aviso dice que la nota no se pudo guardar.
+- [ok] Cancelar no guarda nada, como hoy.
+- [ok] `ControladorUI` recibe `ServicioNotasSesion` y `main.py` lo compone; las vistas no contienen reglas de negocio.
+- [ok] La nota persiste al cerrar y volver a abrir la app.
 
 ### HU-1.15 · Ver, editar y borrar las notas de un libro
 

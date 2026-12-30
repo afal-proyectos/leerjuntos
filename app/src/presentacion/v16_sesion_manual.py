@@ -3,7 +3,15 @@
 import flet as ft
 from dominio.servicio_sesion_manual import ServicioSesionManual
 
-from presentacion.ui_comun import AZULHARRY, BLANCO, NARANJOHARRY, ROJO, boton, texto
+from presentacion.ui_comun import (
+    AZULHARRY,
+    BLANCO,
+    NARANJOHARRY,
+    ROJO,
+    boton,
+    campo_nota,
+    texto,
+)
 
 
 def _leer_entero(campo: ft.TextField, defecto: int | None = None) -> int | None:
@@ -47,6 +55,7 @@ def crear_dialogo(ui) -> ft.AlertDialog:
         expand=True,
         color=AZULHARRY,
     )
+    nota, bloque_nota = campo_nota()
     error = ft.Text("", color=ROJO, size=12)
 
     def cancelar(e) -> None:
@@ -63,7 +72,15 @@ def crear_dialogo(ui) -> ft.AlertDialog:
             ui.page.update()
             return
 
-        exito, mensaje, _sesion = servicio.agregar_sesion(
+        texto_nota = nota.value or ""
+        try:  # antes de guardar la sesión
+            ui.servicio_notas.validar_nota_opcional(texto_nota)
+        except ValueError as ex:
+            error.value = str(ex)
+            ui.page.update()
+            return
+
+        exito, mensaje, sesion = servicio.agregar_sesion(
             libro=libro,
             usuario_id=ui.usuario["id_usuario"],
             pagina_inicio=ini,
@@ -75,7 +92,10 @@ def crear_dialogo(ui) -> ft.AlertDialog:
             ui.page.update()
             return
 
-        ui.mensaje = mensaje  # se muestra como aviso en Inicio
+        # se muestra como aviso en Inicio
+        ui.mensaje = mensaje + ui.servicio_notas.agregar_nota_opcional(
+            sesion, texto_nota
+        )
         ui.cerrar_dialogo()
         ui.refrescar_vista()
 
@@ -98,10 +118,12 @@ def crear_dialogo(ui) -> ft.AlertDialog:
                     11,
                     color=AZULHARRY,
                 ),
+                bloque_nota,
                 error,
             ],
             tight=True,
             width=300,
+            scroll=ft.ScrollMode.AUTO,
         ),
         actions=[
             ft.Row(

@@ -9,6 +9,27 @@ class ServicioNotasSesion:
     def __init__(self, repo_notas: RepositorioNotas):
         self.repo_notas = repo_notas
 
+    def validar_nota_opcional(self, texto: str | None) -> None:
+        """Comprueba la nota antes de guardar la sesión. Un texto vacío es "sin nota".
+
+        Lanza ValueError si hay texto y no es válido.
+        """
+        if (texto or "").strip():
+            NotaSesion(sesion_id="", usuario_id="", texto=texto)
+
+    def agregar_nota_opcional(self, sesion: SesionLectura, texto: str | None) -> str:
+        """Anota una sesión recién guardada. No lanza errores: la sesión ya está a salvo.
+
+        Devuelve el texto a sumar al aviso ("" si no había nota).
+        """
+        if not (texto or "").strip():
+            return ""
+        try:
+            self.agregar_nota(sesion, texto)
+        except Exception:  # noqa: BLE001 - el dominio no conoce los errores de la base
+            return " La nota no se pudo guardar."
+        return " Nota guardada."
+
     def agregar_nota(self, sesion: SesionLectura, texto: str) -> NotaSesion:
         """Crea y guarda la nota de una sesión ya guardada.
 
