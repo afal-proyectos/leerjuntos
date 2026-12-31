@@ -38,7 +38,8 @@ LeerJuntos/
 │       ├── 05_resultados_sprint0.1.md
 │       ├── 06_backlog_sprint1.1.md
 │       ├── 07_resultados_sprint_1.1.md
-│       └── 08_backlog_sprint_1.2.md
+│       ├── 08_backlog_sprint_1.2.md
+│       └── 09_resultados_sprint_1.2.md
 │
 └── app/
     ├── data/  
@@ -71,7 +72,7 @@ LeerJuntos/
     │   │   │    └── repositorio_usuarios.py                
     │   │   │    
     │   │   ├── __init__.py
-    │   │   ├── models_notas.py    
+    │   │   ├── models_nota.py    
     │   │   ├── models_datos_libro.py
     │   │   ├── models_miembro.py
     │   │   ├── models_grupo.py
@@ -101,7 +102,8 @@ LeerJuntos/
     │   │   │
     │   │   ├── sqlite/  
     │   │   │   ├── migraciones/
-    │   │   │   │   └── 001_esquema_inicial.sql   #Esquema Sqlite3
+    │   │   │   │   ├── 001_esquema_inicial.sql   #Esquema Sqlite3
+    │   │   │   │   └── 002_notas_sesion.sql
     │   │   │   │
     │   │   │   ├── __init__.py  #adaptadores
     │   │   │   ├── notas.py    
@@ -170,7 +172,7 @@ LeerJuntos/
     │   │   └── test_conexion.py
     │   │
     │   └── dominio/
-    │       ├── test_servicio_notas_sesion    
+    │       ├── test_notas_sesion.py
     │       ├── test_nota.py    
     │       ├── test_posicion_de_lectura.py      
     │       ├── test_datos_libro.py    
@@ -188,4 +190,4 @@ LeerJuntos/
     │       └── spike_open_library.py     
     │
     ├── pytest.ini    			# Tests
-    └── main.py                 # Punto de entrada de la aplicación [actualizado en HU 0.11]
+    └── main.py                 # Punto de entrada de la aplicación 

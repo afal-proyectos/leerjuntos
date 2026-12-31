@@ -158,6 +158,7 @@ Estas reglas aplican el principio rector a las funcionalidades de grupos y notas
 
 ### Notas de sesión
 
+- En la fase 1 las notas se guardan solo como privadas; la opción de hacerlas públicas (la visibilidad) se agrega en la fase 3, junto con los grupos (D-015).
 - En la v1 las notas de sesión son de texto. Pueden ser privadas o públicas, y nacen privadas.
 - Las notas públicas no se envían al chat: quedan en el resumen de sesiones públicas del libro.
 - El registro de sesiones también tiene una versión pública y una privada.

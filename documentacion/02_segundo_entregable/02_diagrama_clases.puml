@@ -1,6 +1,5 @@
-
 @startuml 04_diagrama_clases
-title Leer Juntos - Diagrama de clases (fin del Sprint 1.1).
+title Leer Juntos - Diagrama de clases (fin del Sprint 1.2).
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 hide empty members
@@ -8,6 +7,26 @@ hide empty members
 package "dominio" {
  
   package "entidades" {
+    enum UnidadPosicion {
+      PAGINA
+      PORCENTAJE
+    }
+
+    class PosicionDeLectura <<objeto de valor>> {
+      +valor : int | float
+      +unidad : UnidadPosicion
+      +total : int | None
+      +como_porcentaje() : float | None
+    }
+
+    class NotaSesion {
+      +id_nota : str
+      +sesion_id : str
+      +usuario_id : str
+      +texto : str
+      +cambiar_texto(texto)
+    }
+
     class Libro {
       +id_libro : str
       +usuario_id : str
@@ -84,6 +103,12 @@ package "dominio" {
   }
  
   package "puertos" {
+    interface RepositorioNotas <<puerto>> {
+      +guardar_nota(nota) : bool
+      +obtener_notas(libro_id) : list
+      +borrar_nota(id_nota) : bool
+    }
+
     interface RepositorioLibros <<puerto>> {
       +guardar_libro(libro) : bool
       +obtener_libros(usuario_id) : list
@@ -121,6 +146,17 @@ package "dominio" {
   }
  
   package "servicios" {
+    class ServicioNotasSesion {
+      +validar_nota_opcional(texto)
+      +agregar_nota_opcional(sesion, texto) : str
+      +agregar_nota(sesion, texto) : NotaSesion
+      +editar_nota(nota, texto) : bool
+      +borrar_nota(id_nota) : bool
+      +obtener_notas(libro_id) : list
+      +obtener_notas_con_sesion(libro_id, sesiones) : list
+      +tiene_nota(sesion) : bool
+    }
+
     class ControladorLectura {
       +registrar_libro(...) : Libro
       +obtener_biblioteca(usuario_id) : list
@@ -168,6 +204,7 @@ package "dominio" {
 package "persistencia" {
  
   package "sqlite" {
+    class RepositorioNotasSQLite
     class conexion <<modulo>> {
       +obtener_conexion(db_path)
       +transaccion(db_path)
@@ -179,6 +216,7 @@ package "persistencia" {
   }
  
   package "memoria (pruebas)" {
+    class RepositorioNotasMemoria
     class RepositorioLibrosMemoria
     class RepositorioSesionesMemoria
     class RepositorioUsuariosMemoria
@@ -261,4 +299,18 @@ ControladorUI ..> RepositorioUsuarios
 main ..> CatalogoOpenLibrary : crea
 main ..> AlmacenPortadasLocal : crea
  
+' --- Notas de sesion (Sprint 1.2) ---
+SesionLectura "1" -- "0..1" NotaSesion
+PosicionDeLectura --> UnidadPosicion
+ServicioNotasSesion ..> RepositorioNotas
+ServicioNotasSesion ..> NotaSesion
+RepositorioNotasSQLite ..|> RepositorioNotas
+RepositorioNotasMemoria ..|> RepositorioNotas
+RepositorioNotasSQLite ..> conexion
+RepositorioNotasMemoria ..> RepositorioSesiones : oculta notas\nde sesiones no visibles
+main ..> ServicioNotasSesion : crea
+main ..> RepositorioNotasSQLite : crea
+ControladorUI ..> ServicioNotasSesion
+ControladorUI ..> PosicionDeLectura
+
 @enduml

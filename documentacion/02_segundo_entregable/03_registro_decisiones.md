@@ -108,4 +108,27 @@ Las tres primeras son las del enmarcado del Sprint 0.1; las siguientes surgieron
 - **Fecha:** diciembre 2026 · **Sprint:** 1.1 (decisión diferida)
 - **Decisión:** con una sesión activa, incluida la pausa, se desactivan todos los controles salvo los de la sesión (pausa/reanudar y fin de sesión): no se pueden agregar libros ni navegar. Se implementa cuando las funciones de la fase 1 estén completas.
 - **Por qué:** coherente con el propósito de fomentar el hábito. La pausa es una interrupción momentánea, no un permiso para usar la app; no debe convertirse en un distractor de la lectura en curso.
-- **Consecuencias:** el bloqueo se centraliza en `ControladorUI._actualizar_barra()`; `puede_modificar_libros()` se mantiene como segunda barrera. Hay que decidir qué pasa con el aviso de "cambiar de libro" y el cierre de sesión de usuario, que hoy ya se bloquean con sesión activa.
+- **Consecuencias:** el bloqueo se centraliza en `ControladorUI._actualizar_barra()`; `puede_modificar_biblioteca()` se mantiene como segunda barrera. Hay que decidir qué pasa con el aviso de "cambiar de libro" y el cierre de sesión de usuario, que hoy ya se bloquean con sesión activa.
+
+## D-015 · Notas de sesión: texto privado, una por sesión
+
+- **Fecha:** diciembre 2026 · **Sprint:** 1.2
+- **Decisión:** al cerrar una sesión el lector puede dejar una nota de texto plano (hasta 2000 caracteres), una por sesión. En esta fase son siempre privadas y no hay columna de visibilidad; llegará en la fase 3 con valor por defecto `PRIVADA`.
+- **Por qué:** respeta "todo lo compartible nace privado" sin diseñar antes de tiempo la granularidad de lo compartido, que sigue abierta en el brief.
+- **Alternativas descartadas:** columna `visibilidad` desde ya (un solo valor posible); varias notas por sesión (más interfaz sin necesidad); texto con formato.
+- **Consecuencias:** al llegar los grupos habrá una migración que agrega la columna, y su política RLS. El límite de 2000 caracteres vive en el dominio (`MAX_CARACTERES_NOTA`); la base solo rechaza el texto vacío. En la interfaz las notas se muestran plegadas para acortar el desplazamiento.
+
+## D-016 · `PosicionDeLectura` y vectores de prueba compartidos
+
+- **Fecha:** diciembre 2026 · **Sprint:** 1.2
+- **Decisión:** la posición de lectura es un objeto de valor (valor, unidad, total conocido), sin redondeo, con unidades `PAGINA` y `PORCENTAJE`. Sus reglas se fijan en `contrato/vectores/posicion_de_lectura.json`, que `pytest` recorre y que la versión Android deberá cumplir.
+- **Por qué:** D-009 exige un contrato compartido; el redondeo y la validación son justo donde dos lenguajes suelen diferir.
+- **Alternativas descartadas:** casos escritos solo en `pytest` (habría que traducirlos a Dart); vectores dentro de `app/tests/fixtures/` (Flutter dependería de la carpeta de Python).
+- **Consecuencias:** cualquier cambio de regla empieza por el archivo de vectores. `12.0` es una página válida y `12.5` no. `Libro.calcular_porcentaje_avance` sigue redondeando a 2 decimales; ambos coinciden al redondear. Si Flutter vive en otro repositorio habrá que compartir `contrato/`.
+
+## D-017 · Las notas siguen a su sesión
+
+- **Fecha:** diciembre 2026 · **Sprint:** 1.2
+- **Decisión:** la nota guarda `sesion_id` y no copia la posición. Si se descarta la sesión o se borra el libro, la nota deja de verse (la fila se conserva). Borrar una nota es borrado lógico y `guardar_nota` no la revive: devuelve `False`.
+- **Por qué:** una sola fuente de verdad y el mismo criterio de D-005.
+- **Consecuencias:** al sincronizar (fase 2) habrá que definir si una nota "revive" junto con su sesión, igual que con los libros.
