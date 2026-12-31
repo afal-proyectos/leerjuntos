@@ -28,6 +28,12 @@ def crear_dialogo(ui, sesion) -> ft.AlertDialog:
         ui.cerrar_dialogo()
         ui.refrescar_vista()
 
+    aviso_nota = (
+        "Su nota también dejará de verse."
+        if ui.servicio_notas.tiene_nota(sesion)
+        else ""
+    )
+
     return ft.AlertDialog(
         modal=True,
         bgcolor=BLANCO,
@@ -55,6 +61,7 @@ def crear_dialogo(ui, sesion) -> ft.AlertDialog:
                     color=AZULHARRY,
                     size=12,
                 ),
+                ft.Text(aviso_nota, color=AZULHARRY, size=12, visible=bool(aviso_nota)),
                 error,
             ],
             tight=True,

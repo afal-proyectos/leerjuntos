@@ -118,7 +118,9 @@ LeerJuntos/
     │   │ 
     │   └── presentacion/             # Capa de Presentación (Flet)
     │       ├── __init__.py
-    │       ├── cargador_portadas.py    
+    │       ├── cargador_portadas.py 
+    │       ├── ui_comun.py  
+    │       ├── estadisticas.py             
     │       ├── app_flet.py
     │       ├── v01_inicio.py
     │       ├── v02_biblioteca_completa.py
@@ -139,8 +141,8 @@ LeerJuntos/
     │       ├── v17_editar_libro.py
     │       ├── v18_eliminar_libro.py
     │       ├── v19_descartar_sesion.py
-    │       ├── estadisticas.py
-    │       └── ui_comun.py
+    │       ├── v20_editar_nota.py
+    │       └── v21_eliminar_nota.py
     │       
     ├── tests/
     │   ├── fixtures/

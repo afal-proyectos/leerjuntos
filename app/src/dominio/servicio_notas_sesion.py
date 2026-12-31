@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 from dominio.models_nota import NotaSesion
 from dominio.models_sesion import EstadoSesion, SesionLectura
 from dominio.puertos.repositorio_notas import RepositorioNotas
@@ -67,3 +69,22 @@ class ServicioNotasSesion:
 
     def obtener_notas(self, libro_id: str) -> list[NotaSesion]:
         return self.repo_notas.obtener_notas(libro_id)
+
+    def obtener_notas_con_sesion(
+        self, libro_id: str, sesiones: list[SesionLectura]
+    ) -> list[tuple[NotaSesion, SesionLectura]]:
+        """Cada nota visible del libro con su sesión, de la sesión más antigua
+        a la más reciente."""
+        por_id = {s.id_sesion: s for s in sesiones}
+        pares = [
+            (n, por_id[n.sesion_id])
+            for n in self.obtener_notas(libro_id)
+            if n.sesion_id in por_id
+        ]
+        pares.sort(key=lambda p: p[1].inicio_utc or datetime.min.replace(tzinfo=UTC))
+        return pares
+
+    def tiene_nota(self, sesion: SesionLectura) -> bool:
+        return any(
+            n.sesion_id == sesion.id_sesion for n in self.obtener_notas(sesion.libro_id)
+        )

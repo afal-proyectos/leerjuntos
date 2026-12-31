@@ -128,6 +128,14 @@ def fmt_minutos(minutos: float) -> str:
     return f"{round(minutos, 1)} min"
 
 
+def fmt_posicion(posicion) -> str:
+    """Posición en páginas -> 'Pág. 120 de 400 · 30 %'."""
+    return (
+        f"Pág. {posicion.valor} de {posicion.total} · "
+        f"{posicion.como_porcentaje():.0f} %"
+    )
+
+
 def fmt_fecha_hora(fecha) -> str:
     """datetime con zona -> 'dd-mm-aaaa hh:mm' en la hora local del equipo; '—' si no hay."""
     if fecha is None:

@@ -134,3 +134,29 @@ def test_si_la_base_falla_lo_avisa_sin_lanzar_error(guardada):
     assert (
         len(guardada.ctrl.repo_sesiones.obtener_sesiones(guardada.libro.id_libro)) == 1
     )
+
+
+def test_las_notas_salen_ordenadas_por_fecha_de_sesion(guardada):
+    primera = guardada.sesion
+    segunda = guardada.ctrl.iniciar_sesion_lectura(guardada.libro.id_libro, "u1", 20)
+    guardada.ctrl.finalizar_y_guardar_sesion(segunda, 40)
+    # se anota primero la sesión más reciente
+    guardada.servicio.agregar_nota(segunda, "reciente")
+    guardada.servicio.agregar_nota(primera, "antigua")
+
+    pares = guardada.servicio.obtener_notas_con_sesion(
+        guardada.libro.id_libro, [segunda, primera]
+    )
+
+    assert [(n.texto, s.pagina_fin) for n, s in pares] == [
+        ("antigua", 20),
+        ("reciente", 40),
+    ]
+
+
+def test_sabe_si_una_sesion_tiene_nota(guardada):
+    assert guardada.servicio.tiene_nota(guardada.sesion) is False
+    nota = guardada.servicio.agregar_nota(guardada.sesion, "Idea")
+    assert guardada.servicio.tiene_nota(guardada.sesion) is True
+    guardada.servicio.borrar_nota(nota.id_nota)
+    assert guardada.servicio.tiene_nota(guardada.sesion) is False

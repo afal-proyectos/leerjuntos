@@ -12,6 +12,7 @@ from math import ceil
 
 import flet as ft
 from dominio.calcular_proyecciones import CalculadorProyecciones
+from dominio.models_posicion import PosicionDeLectura, UnidadPosicion
 from dominio.models_sesion import EstadoSesion
 from dominio.servicio_metricas_genero import ServicioMetricasGenero
 from dominio.servicio_metricaspersonal import ServicioMetricasPersonal
@@ -23,6 +24,7 @@ from presentacion.ui_comun import (
     ROJO,
     encabezado,
     fmt_minutos,
+    fmt_posicion,
     imagen_base64,
     portada_libro,
     tarjeta,
@@ -178,6 +180,55 @@ def _tabla_sesiones(ui, sesiones, descartable: bool = False) -> ft.Control:
     return ft.Row([tarjeta(ft.Column(filas, spacing=6), bgcolor=BLANCO, expand=True)])
 
 
+def _tarjeta_notas(ui, libro, sesiones) -> ft.Control:
+    """Notas privadas del libro, plegadas, de la sesión más antigua a la más reciente."""
+
+    def plegable(nota, sesion) -> ft.ExpansionTile:
+        fecha = (
+            sesion.inicio_utc.astimezone().strftime("%d-%m-%Y")
+            if sesion.inicio_utc
+            else "—"
+        )
+        posicion = PosicionDeLectura(
+            sesion.pagina_fin, UnidadPosicion.PAGINA, libro.total_paginas
+        )
+        acciones = ft.Row(
+            [
+                ft.IconButton(
+                    icon=ft.Icons.EDIT,
+                    icon_color=AZULHARRY,
+                    tooltip="Editar nota",
+                    on_click=lambda e: ui.abrir_dialogo("v20_editar_nota", nota=nota),
+                ),
+                ft.IconButton(
+                    icon=ft.Icons.DELETE,
+                    icon_color=ROJO,
+                    tooltip="Borrar nota",
+                    on_click=lambda e: ui.abrir_dialogo("v21_eliminar_nota", nota=nota),
+                ),
+            ],
+            alignment=ft.MainAxisAlignment.END,
+        )
+        return ft.ExpansionTile(
+            title=texto(fecha, 13, negrita=True, color=AZULHARRY),
+            subtitle=texto(fmt_posicion(posicion), 12, color=AZULHARRY),
+            controls=[
+                ft.Row([ft.Text(nota.texto, size=13, color=AZULHARRY, expand=True)]),
+                acciones,
+            ],
+            controls_padding=8,
+            icon_color=AZULHARRY,
+            collapsed_icon_color=AZULHARRY,
+        )
+
+    pares = ui.servicio_notas.obtener_notas_con_sesion(libro.id_libro, sesiones)
+    filas = [texto("Notas", 16, negrita=True, color=AZULHARRY)]
+    if not pares:
+        filas.append(texto("Aún no hay notas para este libro.", 12, color=AZULHARRY))
+    filas.extend(plegable(n, s) for n, s in pares)
+    return ft.Row([tarjeta(ft.Column(filas, spacing=6), bgcolor=BLANCO, expand=True)])
+
+
 def _tarjeta_proyeccion(ppm: float, paginas_faltantes: int) -> ft.Control:
     """Tarjeta con deslizador (minutos de lectura al día) y días estimados para terminar."""
     minutos_ini = 30
@@ -239,7 +290,7 @@ def _tarjeta_proyeccion(ppm: float, paginas_faltantes: int) -> ft.Control:
     raiz = tarjeta(contenido, bgcolor=BLANCO, expand=True)
 
     def al_cambiar(e) -> None:
-        refrescar(int(round(e.control.value)))
+        refrescar(round(e.control.value))
         raiz.update()
 
     deslizador.on_change = al_cambiar
@@ -363,6 +414,8 @@ def contenido_estadistica_libro(
             texto("Estimar proyección", 18, negrita=True, color=AZULHARRY),
             _tarjeta_proyeccion(ppm, paginas_faltantes),
             _tabla_sesiones(ui, sesiones, descartable),
+            # Las notas son privadas: solo en mis libros (vista 03), no en la 08
+            _tarjeta_notas(ui, libro, sesiones) if descartable else ft.Container(),
         ],
         spacing=12,
     )

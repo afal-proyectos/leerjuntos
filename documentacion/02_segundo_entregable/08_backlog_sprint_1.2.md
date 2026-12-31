@@ -154,13 +154,13 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 
-- [ ] En las estadísticas de **mis** libros (vista 03) hay una tarjeta "Notas" con cada nota: fecha de la sesión, la posición ("Pág. 120 de 400 · 30 %", usando `PosicionDeLectura`) y el texto, ordenadas por la fecha de su sesión (la más antigua primero). Sin notas, la tarjeta lo dice.
-- [ ] Cada nota tiene "Editar" (diálogo `v20_editar_nota`) y "Borrar" (diálogo `v21_eliminar_nota` con confirmación que advierte que no se puede deshacer desde la app). Editar rechaza un texto vacío con un mensaje que sugiere usar "Borrar".
-- [ ] Las notas **no** aparecen al ver el libro de otro miembro del grupo (vista 08).
-- [ ] Descartar una sesión con nota o borrar un libro con notas las oculta; el diálogo de descartar menciona que su nota también dejará de verse.
-- [ ] Editar o borrar una nota **no** se bloquea con una sesión en curso, pero el aviso de D-013 sigue vigente para libros y sesiones.
-- [ ] Los cambios persisten al cerrar y volver a abrir la app.
-- [ ] Recorrido manual: nota con cronómetro y manual, editar, borrar, descartar la sesión con nota, borrar el libro, y ver el libro de un miembro sin notas.
+- [ok] En las estadísticas de **mis** libros (vista 03) hay una tarjeta "Notas" con cada nota: fecha de la sesión, la posición ("Pág. 120 de 400 · 30 %", usando `PosicionDeLectura`) y el texto, ordenadas por la fecha de su sesión (la más antigua primero). Sin notas, la tarjeta lo dice.
+- [ok] Cada nota tiene "Editar" (diálogo `v20_editar_nota`) y "Borrar" (diálogo `v21_eliminar_nota` con confirmación que advierte que no se puede deshacer desde la app). Editar rechaza un texto vacío con un mensaje que sugiere usar "Borrar".
+- [ok] Las notas **no** aparecen al ver el libro de otro miembro del grupo (vista 08).
+- [ok] Descartar una sesión con nota o borrar un libro con notas las oculta; el diálogo de descartar menciona que su nota también dejará de verse.
+- [ok] Editar o borrar una nota **no** se bloquea con una sesión en curso, pero el aviso de D-013 sigue vigente para libros y sesiones.
+- [ok] Los cambios persisten al cerrar y volver a abrir la app.
+- [ok] Recorrido manual: nota con cronómetro y manual, editar, borrar, descartar la sesión con nota, borrar el libro, y ver el libro de un miembro sin notas.
 ----------------
 - Anotación al llegar a esta historia de usuario: Se corre el riesgo a que el scroll de las notas sean muy largo, por tanto propongo que: El texto de las la notas sean deplegables (acordeon o algo similar)(no es una politica de spoilers en el sentido que no tiene como fin algún gesto de "seguridad" como advertencia visual, ventana emergente u similar. Solo es una tecnica para hacer más amigable el scroll). 
 
